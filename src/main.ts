@@ -1,0 +1,17 @@
+import Phaser from 'phaser';
+import { TitleScene } from './scenes/TitleScene';
+
+const config: Phaser.Types.Core.GameConfig = {
+  type: Phaser.AUTO,
+  parent: 'game',
+  width: 1280,
+  height: 720,
+  backgroundColor: '#101820',
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  scene: [TitleScene],
+};
+
+new Phaser.Game(config);
