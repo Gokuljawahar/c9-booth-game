@@ -18,6 +18,11 @@
 - **Junie produced:** a direction-aware hit check (only moving into a wall counts), a small push-off from the wall after a stall (`WALL_SEPARATION`), and a new test (5 tests pass).
 - **Verified:** before the fix, the glider re-hit the top wall about 1 s after the first stall while steering away. After the fix there are no extra hits; the next stall only happens when the player keeps diving into the floor.
 
+### 2026-12-20: Prompt 2, recording and replay (Air)
+- **Asked for:** record input changes as `[tick, pressed]` pairs, a versioned `Run` format, and a replayer, with a round-trip test.
+- **Air produced:** `Recorder`, `Replayer` and the `Run` type in `src/sim/recording.ts`, with a `RUN_VERSION` check, and the clock passed in by the caller so the sim stays deterministic. 7 tests pass.
+- **Review:** clean. A 50 s ghost is a few dozen events, so it is tiny to store and share.
+
 ## Challenges solved
 
 ## Time saved

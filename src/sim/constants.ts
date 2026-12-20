@@ -1,4 +1,5 @@
 export const TICKS_PER_SECOND = 60;
+export const RUN_VERSION = 1;
 export const DT = 1 / TICKS_PER_SECOND;
 export const WORLD_HEIGHT = 720;
 export const PLAYER_RADIUS = 12;

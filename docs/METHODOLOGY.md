@@ -6,6 +6,12 @@
 
 ## Decisions and trade-offs
 
+- Recordings store only changes from an initially released input. Event ticks
+  are zero-based and applied before the corresponding simulation step, including
+  during stalls. Recorder owns the live Sim; Replayer creates a fresh seeded Sim.
+  Run metadata includes a format version and caller-supplied creation timestamp
+  so the simulation remains independent of wall-clock time.
+
 - Updraft's simulation lives in src/sim/ without rendering dependencies. Seeded
   Mulberry32 course generation and fixed 60 Hz input steps support ghost replay.
 - Positive y points down. Vertical steering approaches a target velocity smoothly;
@@ -16,6 +22,9 @@
   on the racing line, boosts, and stalls; physics still needs playtesting in a UI.
 
 ## Testing and QA
+
+- Recording tests round-trip a scripted run through JSON and verify exact final
+  state and finish ticks, as well as change-only events and released-input replay.
 
 - Vitest covers full-run deterministic input replay, seeded course generation,
   momentum steering, and exact stall duration, including eventual completion
