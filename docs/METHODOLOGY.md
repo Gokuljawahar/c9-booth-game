@@ -6,6 +6,19 @@
 
 ## Decisions and trade-offs
 
+- Attract reserves Shift+P for staff recording/ghost transfer and Shift+A for
+  analytics; pressing Shift alone does not leave Attract. These shortcuts hide
+  staff screens in a kiosk flow; they are not authentication.
+- Pro races return to a named-save screen without creating fan results. Ghost
+  transfer merges pro/fan recordings with duplicate suppression; imports validate
+  event ordering, supported version, and exact replay finish time before mutation.
+  Imported fan ghosts do not create local leaderboard entries or analytics runs.
+- Three public sample collection templates await developer recordings. Startup
+  merges their contents when populated. No synthetic run is presented as human.
+- Analytics uses adjacent gate-gap differences to show average section time loss,
+  with sample counts and missing-data markers. Pro win rates count only races
+  against that pro; ties are not fan wins. Visuals use Phaser vector primitives.
+
 - The booth starts in AttractScene, loops saved replays and leads into rival
   selection, racing and results. Empty storage offers solo play; no sample run
   is presented as a real pro. Pro recordings can be registered with storage.savePro.
@@ -39,6 +52,11 @@
   on the racing line, boosts, and stalls; physics still needs playtesting in a UI.
 
 ## Testing and QA
+
+- Ghost transfer tests cover round-trip roles, deduplication, atomic rejection of
+  invalid events/finish times/versions, and analytics section averages and win rates.
+  Browser checks exercised both staff shortcuts, pro race completion, named save,
+  and analytics with a saved pro; the pro run did not create a fan result.
 
 - Storage tests cover reload persistence, top-20 ordering, initials, daily rollover,
   pro-only wins, champion selection, retained gate gaps and storage failures.

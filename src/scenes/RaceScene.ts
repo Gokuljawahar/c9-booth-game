@@ -3,7 +3,7 @@ import { TICKS_PER_SECOND, WORLD_HEIGHT } from '../sim/constants';
 import { Recorder, Replayer } from '../sim/recording';
 import type { Run } from '../sim/recording';
 
-export interface RaceData { seed?: number; ghost?: Run; name?: string }
+export interface RaceData { seed?: number; ghost?: Run; name?: string; proMode?: boolean }
 const STEP_MS = 1000 / TICKS_PER_SECOND;
 const COUNTDOWN_MS = 3000;
 const WIDTH = 1280;
@@ -16,6 +16,7 @@ export class RaceScene extends Phaser.Scene {
   private ghostPositions: number[] = [];
   private ghostGateTicks: (number | null)[] = [];
   private playerName = 'Pilot';
+  private proMode = false;
   private accumulator = 0;
   private countdown = COUNTDOWN_MS;
   private graphics!: Phaser.GameObjects.Graphics;
@@ -29,6 +30,7 @@ export class RaceScene extends Phaser.Scene {
   constructor() { super('RaceScene'); }
 
   init(data: RaceData = {}): void {
+    this.proMode = data.proMode ?? false;
     this.ghost = data.ghost;
     this.recorder = new Recorder(data.ghost?.seed ?? data.seed ?? 42);
     this.replay = data.ghost ? new Replayer(data.ghost) : undefined;
@@ -92,7 +94,7 @@ export class RaceScene extends Phaser.Scene {
     }
     this.drawRace(this.accumulator / STEP_MS);
     if (this.recorder.sim.finished) {
-      this.scene.start('ResultScene', {
+      this.scene.start(this.proMode ? 'StaffScene' : 'ResultScene', {
         run: this.recorder.toRun(this.playerName, Date.now()), ghost: this.ghost,
         gateGaps: this.recorder.sim.gateTicks.map((tick, index) => {
           const ghostTick = this.ghostGateTicks[index];

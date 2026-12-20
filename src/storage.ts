@@ -1,5 +1,6 @@
 import type { Run } from './sim/recording';
 import { RUN_VERSION } from './sim/constants';
+import { ghostId, parseGhostFile } from './ghosts';
 
 export interface FanResult {
   id: number;
@@ -8,7 +9,7 @@ export interface FanResult {
   /** Seconds behind at each gate; null if either racer missed it. */
   gateGaps: (number | null)[];
 }
-interface BoothData { pros: Run[]; fans: FanResult[]; nextId: number }
+interface BoothData { pros: Run[]; fans: FanResult[]; nextId: number; guestGhosts?: Run[] }
 const KEY = 'updraft.booth.v1';
 const day = (time: number) => new Date(time).toLocaleDateString('en-CA');
 export const initials = (value: string) => value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
@@ -40,7 +41,7 @@ export class BoothStorage {
   pros(): Run[] { return this.data.pros.filter(run => run.version === RUN_VERSION); }
   savePro(run: Run): void {
     if (run.version !== RUN_VERSION) throw new Error('Unsupported run version');
-    this.data.pros.push(run);
+    if (!this.data.pros.some(saved => ghostId(saved) === ghostId(run))) this.data.pros.push(run);
     this.save();
   }
   fans(now = Date.now()): FanResult[] {
@@ -58,7 +59,22 @@ export class BoothStorage {
   }
   rivals(now = Date.now()): Run[] {
     const best = this.leaderboard(now)[0];
-    return [...this.pros(), ...(best ? [{ ...best.run, name: "Today's Champ" }] : [])];
+    return [...this.pros(), ...(this.data.guestGhosts ?? []), ...(best ? [{ ...best.run, name: "Today's Champ" }] : [])];
+  }
+  exportGhosts(): string {
+    return JSON.stringify({ version: 1, pros: this.pros(), fans: [...(this.data.guestGhosts ?? []), ...this.data.fans.map(fan => fan.run)] }, null, 2);
+  }
+  importGhosts(text: string): number {
+    const file = parseGhostFile(text); // Validate everything before changing storage.
+    let added = 0;
+    const merge = (target: Run[], incoming: Run[]) => {
+      for (const run of incoming) if (!target.some(saved => ghostId(saved) === ghostId(run))) { target.push(run); added++; }
+    };
+    merge(this.data.pros, file.pros);
+    this.data.guestGhosts ??= [];
+    merge(this.data.guestGhosts, file.fans);
+    this.save();
+    return added;
   }
   record(run: Run, ghost: Run | undefined, gateGaps: (number | null)[]): FanResult {
     const result = { id: this.data.nextId++, run: { ...run, name: 'AAA' }, ghost, gateGaps };

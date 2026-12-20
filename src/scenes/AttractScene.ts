@@ -22,10 +22,16 @@ export class AttractScene extends Phaser.Scene {
     this.ticker = this.add.text(1280, 650, '', { fontSize: '24px', color: '#ffd477' });
     const start = () => this.scene.start('PickRivalScene');
     this.input.once('pointerdown', start);
-    this.input.keyboard?.once('keydown', start);
+    const keydown = (event: KeyboardEvent) => {
+      if (event.key === 'Shift' || event.repeat) return;
+      if (event.shiftKey && event.key.toLowerCase() === 'p') this.scene.start('StaffScene', {});
+      else if (event.shiftKey && event.key.toLowerCase() === 'a') this.scene.start('AnalyticsScene');
+      else start();
+    };
+    this.input.keyboard?.on('keydown', keydown);
     this.events.once('shutdown', () => {
       this.input.off('pointerdown', start);
-      this.input.keyboard?.off('keydown', start);
+      this.input.keyboard?.off('keydown', keydown);
     });
   }
   update(_time: number, delta: number): void {

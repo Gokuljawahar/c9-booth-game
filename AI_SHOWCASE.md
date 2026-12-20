@@ -33,6 +33,11 @@
 - **Air produced:** `AttractScene`, `PickRivalScene`, an updated `ResultScene`, and `BoothStorage`, which keeps working in memory if localStorage fails. 10 tests pass.
 - **Verified in the browser:** attract screen leads to Choose Your Rival, with an empty-state message; no console errors.
 
+### 2026-12-20: Prompts 5 and 5b, pro mode, ghost sharing and booth analytics (Air)
+- **Asked for:** a hidden staff recording mode, JSON export/import of ghosts, 3 sample ghost files, and a staff analytics screen (time-loss heatmap, win rate per pro, runs today).
+- **Air produced:** `StaffScene`, `AnalyticsScene`, `ghosts.ts` (import/export with duplicate-free merging), `analytics.ts`, and 13 passing tests.
+- **Notable:** Air refused to invent fake player recordings. It shipped the sample files as empty templates with instructions to record real runs, which keeps the demo honest.
+
 ## Challenges solved
 
 ## Time saved
