@@ -10,7 +10,7 @@ Read `.junie/guidelines.md` and `docs/DESIGN.md` first.
 Create a pure TypeScript simulation for the game "Updraft", with no Phaser imports, in `src/sim/`:
 - `rng.ts`: a small seeded PRNG (mulberry32) with `next()` and `range(min, max)`.
 - `course.ts`: `generateCourse(seed)` returns a fixed-length course (about 50 s at base speed) made of cloud-wall segments (top and bottom heights) and boost gates, using only the seeded RNG.
-- `sim.ts`: a `Sim` class stepped at a fixed 60 ticks per second with `step(pressed: boolean)`. The glider moves right at constant base speed; pressed = climb, released = dive, with clamped vertical velocity. Passing a gate gives a short speed boost; touching a wall causes a 60-tick stall. Track `tick`, `x`, `y`, `finished` and `finishTicks`.
+- `sim.ts`: a `Sim` class stepped at a fixed 60 ticks per second with `step(pressed: boolean)`. Use momentum physics, not flapping: diving converts height into forward speed, climbing spends speed, and holding gives a smooth climb curve. Passing gates in a row builds a speed multiplier (x1 to x3); touching a wall resets it and causes a 60-tick stall. The canyon is wide, so the skill is the racing line. Also record the tick at which each gate is passed. Track `tick`, `x`, `y`, `finished` and `finishTicks`.
 - All constants in `src/sim/constants.ts`. No `Math.random()` or `Date` anywhere in `src/sim/`.
 
 Add Vitest and a test proving that two Sims with the same seed and the same input sequence end with identical state and finishTicks.
@@ -37,13 +37,19 @@ Add the scenes AttractScene, PickRivalScene and ResultScene, plus a `storage.ts`
 - PickRival: cards for each saved pro ghost (name, time, "fans who beat them today").
 - Result: your time vs the ghost's, win/lose banner, 3-letter initials entry, today's rank. Return to Attract after 15 s idle.
 - Persist the top 20 times, the pro ghosts, and a daily "fans who beat the pros" counter.
+- Fan ghosts: the day's best fan run is saved automatically as a "Today's Champ" ghost and appears in PickRival.
+- For every fan run, store the gap to the ghost at each gate.
 
 ## Prompt 5 — Pro mode and sample ghosts
 - A hidden staff shortcut (Shift+P on the Attract screen) opens a Pro Record mode: play a run, then name it and save it as a pro ghost.
 - Add Export/Import of all ghosts as a JSON file, for moving them between booth machines.
 - Ship 3 sample ghosts in `public/ghosts/*.json`, labelled "Sample pro ghost". I'll record these myself.
 
+## Prompt 5b — Booth analytics screen
+A staff-only screen (Shift+A on the Attract screen) showing: a course heatmap of where fans lose the most time to each pro ghost (from the per-gate gaps), the win rate per pro, total runs today, and "fans who beat the pros". Use original vector visuals only.
+
 ## Prompt 6 — Juice and polish
+Add speed lines and a slight zoom-out at high speed, a whoosh on each gate, and a visible multiplier.
 Add screen shake on wall hits, particle trails, gate boost flashes, simple WebAudio synth sounds (no audio files), and a finish-line celebration. Keep 60 fps on a mid-range laptop. Every asset must be original. Update `public/assets/README.md`.
 
 ---
