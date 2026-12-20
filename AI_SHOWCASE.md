@@ -23,6 +23,11 @@
 - **Air produced:** `Recorder`, `Replayer` and the `Run` type in `src/sim/recording.ts`, with a `RUN_VERSION` check, and the clock passed in by the caller so the sim stays deterministic. 7 tests pass.
 - **Review:** clean. A 50 s ghost is a few dozen events, so it is tiny to store and share.
 
+### 2026-12-20: Prompt 3, race scene (Air)
+- **Asked for:** a Phaser race scene running the sim at a fixed 60 Hz, original vector art, an optional ghost at 40% opacity, a live gap timer, and a countdown.
+- **Air produced:** `RaceScene` and `ResultScene`, with smooth drawing between sim steps, long tab-pause protection, and a gap timer based on when the ghost actually reached the same distance (so it counts the ghost's stalls). It also kept the visible cloud edge in line with the collision edge.
+- **Verified in the browser:** the title leads into the race; the sky, cloud walls, gates, HUD and stall indicator render correctly.
+
 ## Challenges solved
 
 ## Time saved

@@ -6,6 +6,11 @@
 
 ## Decisions and trade-offs
 
+- RaceScene uses a millisecond accumulator for 60 Hz simulation and interpolates
+  gliders between ticks. Long background frames are capped at 250 ms. A three-second
+  countdown precedes input recording. Ghost arrival positions determine the live
+  time gap; ghost seed selects the shared course. ResultScene receives both runs.
+
 - Recordings store only changes from an initially released input. Event ticks
   are zero-based and applied before the corresponding simulation step, including
   during stalls. Recorder owns the live Sim; Replayer creates a fresh seeded Sim.
@@ -22,6 +27,11 @@
   on the racing line, boosts, and stalls; physics still needs playtesting in a UI.
 
 ## Testing and QA
+
+- Browser runtime checks exercised countdown freezing, keyboard and pointer input
+  state, ghost opacity, a complete race and results handoff, and FIT resizing to
+  640x360. No browser console errors were captured. These checks used scene/input
+  state programmatically; physical touchscreen behavior still needs device testing.
 
 - Recording tests round-trip a scripted run through JSON and verify exact final
   state and finish ticks, as well as change-only events and released-input replay.

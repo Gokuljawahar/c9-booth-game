@@ -17,7 +17,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     const start = this.add
-      .text(width / 2, height / 2 + 40, 'Click to start (placeholder)', {
+      .text(width / 2, height / 2 + 40, 'Click to fly', {
         fontFamily: 'sans-serif',
         fontSize: '32px',
         color: '#ffd166',
@@ -26,8 +26,7 @@ export class TitleScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
 
     start.on('pointerdown', () => {
-      // Placeholder only: no game logic yet.
-      console.log('[TitleScene] start clicked (placeholder)');
+      this.scene.start('RaceScene');
     });
   }
 }
