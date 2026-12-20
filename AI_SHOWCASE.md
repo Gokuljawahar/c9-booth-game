@@ -38,6 +38,10 @@
 - **Air produced:** `StaffScene`, `AnalyticsScene`, `ghosts.ts` (import/export with duplicate-free merging), `analytics.ts`, and 13 passing tests.
 - **Notable:** Air refused to invent fake player recordings. It shipped the sample files as empty templates with instructions to record real runs, which keeps the demo honest.
 
+### 2026-12-20: Prompt 6, juice and polish (Air)
+- **Asked for:** speed lines, zoom-out at speed, gate whoosh, wall shake, trails, finish celebration and synth sounds, all original, keeping 60 fps.
+- **Air produced:** `RaceEffects` (capped at 180 particles and 24 streaks) and `RaceSynth` (WebAudio oscillators, max 8 voices, no audio files). It also documented every asset as original in `public/assets/README.md`, and kept the HUD steady while the world shakes.
+
 ## Challenges solved
 
 ## Time saved

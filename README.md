@@ -1,4 +1,4 @@
-# Booth Game — WIP
+# Updraft — Beat the Pros
 
 Arcade mini game for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** (Category 3: Event Mini Game).
 

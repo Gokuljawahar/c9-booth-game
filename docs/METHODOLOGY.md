@@ -6,6 +6,12 @@
 
 ## Decisions and trade-offs
 
+- Race polish lives in presentation helpers: bounded vector particles/streaks,
+  smoothed world-only zoom, wall shake, gate flashes and synthesized WebAudio cues.
+  Gate/wall cues trigger on simulation events; the finish freezes simulation for a
+  1.6-second confetti/arpeggio celebration before passing the unchanged run onward.
+  Audio reuses Phaser's gesture-unlocked context and skips cues while suspended.
+
 - Attract reserves Shift+P for staff recording/ghost transfer and Shift+A for
   analytics; pressing Shift alone does not leave Attract. These shortcuts hide
   staff screens in a kiosk flow; they are not authentication.
@@ -52,6 +58,11 @@
   on the racing line, boosts, and stalls; physics still needs playtesting in a UI.
 
 ## Testing and QA
+
+- Polish browser checks observed gate cues, finish freeze/celebration, high-speed
+  zoom down to 0.91, running WebAudio and bounded effects with no console errors.
+  A 120-frame browser sample measured median 16.7 ms and p95 18 ms, about 61 fps;
+  this is a local smoke measurement, not verification on a mid-range laptop.
 
 - Ghost transfer tests cover round-trip roles, deduplication, atomic rejection of
   invalid events/finish times/versions, and analytics section averages and win rates.
