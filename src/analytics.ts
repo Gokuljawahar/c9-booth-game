@@ -4,7 +4,7 @@ import { ghostId } from './ghosts';
 
 export function proAnalytics(pro: Run, fans: FanResult[], gateCount: number) {
   const runs = fans.filter(fan => fan.ghost && ghostId(fan.ghost) === ghostId(pro));
-  const wins = runs.filter(fan => fan.run.finishTicks < pro.finishTicks).length;
+  const wins = runs.filter(fan => fan.run.score > pro.score).length;
   const gates = Array.from({ length: gateCount }, (_, gate) => {
     // Adjacent gate deltas show where time was lost, rather than accumulated gap.
     const samples = runs.flatMap(run => {

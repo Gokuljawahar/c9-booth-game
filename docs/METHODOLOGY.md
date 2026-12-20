@@ -1,10 +1,54 @@
 # Methodology
 
+## V2-1: GHOST AIM pivot
+
+The product brief supersedes the historical Updraft design below. The simulation
+now runs Flick, Track and Discipline for 1,200 ticks each, with two 120-tick gaps:
+3,840 ticks (64 seconds) total. Input is clamped to 1280x720 and rounded to integers
+before both simulation and recording. No rendering, clocks or unseeded randomness
+are used in src/sim/.
+
+Flick uses rising-edge shots, seeded target positions, centre precision and elapsed
+target time. Track follows a seed-phased accelerating smooth path and awards one
+point per tick inside the radius, without requiring a held button. Discipline uses
+seeded one-second pop-ups, 500-point rivals and a 300-point ally penalty. Held shots
+do not auto-fire. Expired unhit rivals count as misses. Stats expose score, hits,
+misses, average successful-hit reaction milliseconds, percentage accuracy and
+on-target seconds. Track accuracy is its fraction of ticks on target; its reaction
+is time to first acquisition. Other drill accuracy is hits/(hits+misses).
+
+Run version 2 stores [tick,x,y,down] only when quantized input changes, plus score
+and per-drill stats. Replays use the same Session and initial pointer (640,360,false).
+Import checks replay finish ticks, score and stats. Old versions are rejected and
+new local results use ghost-aim.booth.v2, leaving Updraft storage untouched.
+
+After the new core tests passed, the glider Sim/course and glider tests were removed.
+A basic pointer-driven scene keeps the app playable for this staged pivot; the
+full broadcast drill rendering/countdowns are V2-2 and booth analytics restyle V2-3.
+Leaderboards now compare higher scores rather than shorter times.
+
+Validation: deterministic same-input sessions, JSON record/replay equality,
+change-only integer input, ally penalties, hold suppression, flick reaction and
+perfect tracking tests pass. Browser checks exercised all three drills and results
+handoff with no console errors. Browser play used scripted pointer state, not a
+physical touchscreen. Historical v1 measurements below do not validate v2 visuals.
+
 ## Process
 
 ## Tools and environment
 
 ## Decisions and trade-offs
+
+- Keyboard access: Space/Up/W and primary mouse/touch hold the climb input.
+  Rival selection uses arrows across six-card pages, Enter, page-local 1-6,
+  S for solo and Escape for back. Results focus the native initials field;
+  Enter saves and returns to selection. Key listeners and captures are cleaned up.
+- The broadcast redesign uses original procedural aircraft, angled panels,
+  electric-blue timing graphics, parallax cloud fields and scene wipes over navy.
+  Barlow Condensed Bold is bundled locally with its complete OFL license. The race
+  tower shows relative race order, live ghost gap and explicitly projected daily
+  position (remaining distance at current speed); finish position uses actual ticks.
+  No simulation files or physics were changed for this redesign.
 
 - Race polish lives in presentation helpers: bounded vector particles/streaks,
   smoothed world-only zoom, wall shake, gate flashes and synthesized WebAudio cues.
@@ -58,6 +102,14 @@
   on the racing line, boosts, and stalls; physics still needs playtesting in a UI.
 
 ## Testing and QA
+
+- Input unit tests cover climb sources, primary-pointer filtering, arrow wrapping,
+  cross-page selection, empty libraries and page-local numeric picks. Browser
+  checks covered Enter from intro, arrows/number picks, S solo, supported climb
+  key states, initials entry and Enter save, and Escape back. The bundled font
+  loaded successfully; no browser console errors were captured.
+- After the broadcast redesign, 180 race frames measured median 16.7 ms,
+  p95 18.1 ms and about 60.6 fps locally. Target laptop/device testing remains.
 
 - Polish browser checks observed gate cues, finish freeze/celebration, high-speed
   zoom down to 0.91, running WebAudio and bounded effects with no console errors.

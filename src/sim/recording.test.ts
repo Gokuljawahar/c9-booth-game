@@ -1,49 +1,56 @@
-import { describe, expect, it } from 'vitest';
-import { RUN_VERSION, TICKS_PER_SECOND } from './constants';
+﻿import { describe, expect, it } from 'vitest';
 import { Recorder, Replayer } from './recording';
+import { Session } from './drills/session';
+import { DisciplineDrill, FlickDrill, TrackDrill, quantize } from './drills/drills';
+import { DRILL_TICKS, SESSION_TICKS } from './drills/constants';
 
-describe('recording and replay', () => {
-  it('records only changes, including tick zero and changes during stalls', () => {
-    const recorder = new Recorder(42);
-    expect(() => recorder.toRun('unfinished', 0)).toThrow('unfinished');
-    // Alternate hold/release every second, independent of simulation state.
-    const expected: [number, boolean][] = [];
-    for (let tick = 0; tick < 300000 && !recorder.sim.finished; tick++) {
-      const pressed = Math.floor(tick / TICKS_PER_SECOND) % 2 === 0;
-      if (tick % TICKS_PER_SECOND === 0) expected.push([tick, pressed]);
-      recorder.step(pressed);
-    }
-    expect(recorder.sim.finished).toBe(true);
-    const run = recorder.toRun('Scripted pilot', 123456789);
-    expect(run.events).toEqual(expected);
-    expect(run.version).toBe(RUN_VERSION);
-    expect(run.name).toBe('Scripted pilot');
-    expect(run.createdAt).toBe(123456789);
-
-    // Exercise the same JSON boundary used by storage/export.
-    const replay = new Replayer(JSON.parse(JSON.stringify(run)));
-    for (let tick = 0; tick < run.finishTicks; tick++) replay.step();
-    expect(replay.sim.finished).toBe(true);
-    expect(replay.sim.finishTicks).toBe(run.finishTicks);
-    expect(replay.sim.x).toBe(recorder.sim.x);
-    expect(replay.sim.y).toBe(recorder.sim.y);
-    expect(replay.sim).toEqual(recorder.sim);
-    replay.step();
-    recorder.step(false);
-    expect(recorder.toRun(run.name, run.createdAt)).toEqual(run);
-    expect(replay.sim).toEqual(recorder.sim);
+const input = (tick: number) => ({ x: (tick * 17) % 1281 + 0.3, y: (tick * 11) % 721 + 0.2, down: tick % 7 === 0 });
+describe('aim simulation', () => {
+  it('produces identical sessions for the same seed and tick inputs', () => {
+    const a = new Session(42); const b = new Session(42);
+    for (let tick = 0; tick < SESSION_TICKS; tick++) { a.step(input(tick)); b.step(input(tick)); }
+    expect(a).toEqual(b); expect(a.finished).toBe(true);
+    expect(a.drills.map(d => d.tick)).toEqual([DRILL_TICKS, DRILL_TICKS, DRILL_TICKS]);
+    const stats = a.stats; a.step(input(0)); expect(a.stats).toEqual(stats);
   });
-
-  it('defaults to released input and rejects unsupported versions', () => {
-    const recorder = new Recorder(1);
-    for (let tick = 0; tick < 300000 && !recorder.sim.finished; tick++) {
-      recorder.step(false);
+  it('records quantized changes and replays identical scores and stats through JSON', () => {
+    const recorder = new Recorder(42);
+    expect(() => recorder.toRun('early', 0)).toThrow('unfinished');
+    for (let tick = 0; tick < SESSION_TICKS; tick++) {
+      const target = recorder.sim.current.target;
+      recorder.step({ x: target.x, y: target.y, down: tick % 2 === 0 });
     }
-    const run = recorder.toRun('Released', 0);
-    expect(run.events).toEqual([]);
-    const replay = new Replayer(run);
-    for (let tick = 0; tick < run.finishTicks; tick++) replay.step();
+    const run = recorder.toRun('Test', 0);
+    const replay = new Replayer(JSON.parse(JSON.stringify(run)));
+    for (let tick = 0; tick < SESSION_TICKS; tick++) replay.step();
     expect(replay.sim).toEqual(recorder.sim);
-    expect(() => new Replayer({ ...run, version: RUN_VERSION + 1 })).toThrow('version');
+    expect(replay.sim.score).toBeGreaterThan(0);
+    expect(replay.sim.stats).toEqual(run.stats);
+    expect(run.events.every(e => Number.isInteger(e[1]) && Number.isInteger(e[2]))).toBe(true);
+    expect(() => new Replayer({ ...run, version: 1 })).toThrow('Unsupported');
+  });
+  it('records only changes after quantization', () => {
+    const recorder = new Recorder(1);
+    for (let i = 0; i < SESSION_TICKS; i++) recorder.step({ x: 640.1, y: 360.1, down: false });
+    expect(recorder.toRun('Still', 0).events).toEqual([]);
+    expect(quantize({ x: -20, y: 999, down: true })).toEqual({ x: 0, y: 720, down: true });
+  });
+  it('penalizes an ally by 300 and does not auto-fire a held button', () => {
+    const drill = new DisciplineDrill(42);
+    while (drill.target.kind !== 'ally' && !drill.finished) drill.step({ x: 0, y: 0, down: false });
+    expect(drill.target.kind).toBe('ally');
+    const misses = drill.misses;
+    const { x, y } = drill.target;
+    drill.step({ x, y, down: true }); expect(drill.score).toBe(-300);
+    drill.step({ x, y, down: true }); expect(drill.score).toBe(-300);
+    expect(drill.misses).toBe(misses + 1);
+  });
+  it('scores precise quick flicks and tracking without requiring a press', () => {
+    const flick = new FlickDrill(1); flick.step({ ...flick.target, down: true });
+    expect(flick.hits).toBe(1); expect(flick.stats.averageReactionMs).toBeCloseTo(1000 / 60);
+    const track = new TrackDrill(1);
+    for (let i = 0; i < DRILL_TICKS; i++) track.step({ ...track.target, down: false });
+    expect(track.score).toBe(DRILL_TICKS); expect(track.stats.timeOnTarget).toBe(20);
+    expect(track.stats.accuracy).toBe(100);
   });
 });

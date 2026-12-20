@@ -6,7 +6,7 @@ import { proAnalytics } from './analytics';
 
 const recorder = new Recorder(42);
 while (!recorder.sim.finished && recorder.sim.tick < 300000) {
-  recorder.step(Math.floor(recorder.sim.tick / 60) % 2 === 0);
+  recorder.step({ x: 640, y: 360, down: recorder.sim.tick % 2 === 0 });
 }
 const run = recorder.toRun('Sample pro ghost 1', 1234);
 const disk = () => ({ getItem: () => null, setItem: () => {} });
@@ -40,7 +40,7 @@ describe('ghost transfer', () => {
 
 it('aggregates section losses, skips missing adjacent gaps, and computes fan win rate', () => {
   const fans = [
-    { id: 1, run: { ...run, finishTicks: run.finishTicks - 1 }, ghost: run, gateGaps: [1, 3, null, 5] },
+    { id: 1, run: { ...run, score: run.score + 1 }, ghost: run, gateGaps: [1, 3, null, 5] },
     { id: 2, run, ghost: run, gateGaps: [3, 5, 6, 4] },
     { id: 3, run, ghost: { ...run, name: 'Other' }, gateGaps: [100, 100, 100, 100] },
   ];

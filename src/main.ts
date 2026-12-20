@@ -6,6 +6,9 @@ import { ResultScene } from './scenes/ResultScene';
 import { StaffScene } from './scenes/StaffScene';
 import { AnalyticsScene } from './scenes/AnalyticsScene';
 import { storage } from './storage';
+import { BroadcastPlugin } from './ui/broadcast';
+
+await document.fonts.load('700 32px "Barlow Condensed"');
 
 await Promise.all([1, 2, 3].map(async slot => {
   try {
@@ -21,7 +24,8 @@ const config: Phaser.Types.Core.GameConfig = {
   dom: { createContainer: true },
   width: 1280,
   height: 720,
-  backgroundColor: '#101820',
+  backgroundColor: '#0b1220',
+  plugins: { scene: [{ key: 'BroadcastPlugin', plugin: BroadcastPlugin, mapping: 'broadcast' }] },
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,

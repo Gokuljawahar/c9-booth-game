@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { storage } from '../storage';
 import type { Run } from '../sim/recording';
+import { go } from '../ui/broadcast';
 
 export class StaffScene extends Phaser.Scene {
   constructor() { super('StaffScene'); }
@@ -15,13 +16,17 @@ export class StaffScene extends Phaser.Scene {
       input.maxLength = 80; input.placeholder = 'Pro name'; input.setAttribute('aria-label', 'Pro ghost name');
       input.style.cssText = 'font:26px sans-serif;padding:12px;width:650px';
       this.add.dom(640, 220, input);
+      this.time.delayedCall(300, () => input.focus({ preventScroll: true }));
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.repeat) this.children.list.filter((child): child is Phaser.GameObjects.Text => child instanceof Phaser.GameObjects.Text).find(child => child.text === 'Save pro ghost')?.emit('pointerdown');
+      });
       button(295, 'Save pro ghost', () => {
         const name = input.value.trim();
         if (!name) { status.setText('Enter a name first.'); return; }
         storage.savePro({ ...run, name });
-        this.scene.start('StaffScene', {});
+        go(this, 'StaffScene', {});
       });
-    } else button(205, 'Record a new pro run', () => this.scene.start('RaceScene', { seed: 42, proMode: true }));
+    } else button(205, 'Record a new pro run', () => go(this, 'RaceScene', { seed: 42, proMode: true }));
     button(365, 'Export all ghosts', () => {
       const url = URL.createObjectURL(new Blob([storage.exportGhosts()], { type: 'application/json' }));
       const link = document.createElement('a'); link.href = url; link.download = 'updraft-ghosts.json'; link.click();
@@ -40,7 +45,16 @@ export class StaffScene extends Phaser.Scene {
       } catch (error) { if (this.sys.isActive()) status.setText(error instanceof Error ? error.message : 'Import failed'); }
     };
     this.add.text(640, 485, `${storage.pros().length} pro ghosts saved · Import merges without adding race statistics`, { ...style, fontSize: '18px' }).setOrigin(0.5);
-    button(660, 'Return to attract', () => this.scene.start('AttractScene'));
+    this.add.text(640, 530, 'R RECORD / E EXPORT / TAB FILE INPUT / ESC BACK', { ...style, fontSize: '18px' }).setOrigin(0.5);
+    const keydown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement && event.key !== 'Escape') return;
+      if (event.key === 'Escape') go(this, 'AttractScene');
+      else if (event.key.toLowerCase() === 'r') go(this, 'RaceScene', { seed: 42, proMode: true });
+      else if (event.key.toLowerCase() === 'e') this.children.list.filter((child): child is Phaser.GameObjects.Text => child instanceof Phaser.GameObjects.Text).find(child => child.text === 'Export all ghosts')?.emit('pointerdown');
+    };
+    this.input.keyboard?.on('keydown', keydown);
+    this.events.once('shutdown', () => this.input.keyboard?.off('keydown', keydown));
+    button(660, 'Return to attract', () => go(this, 'AttractScene'));
     this.events.once('shutdown', () => { file.onchange = null; });
   }
 }

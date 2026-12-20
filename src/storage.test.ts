@@ -4,7 +4,7 @@ import { RUN_VERSION } from './sim/constants';
 import type { Run } from './sim/recording';
 
 const now = new Date(2026, 11, 20, 12).getTime();
-const run = (finishTicks = 3000): Run => ({ version: RUN_VERSION, seed: 42, name: 'Pro', events: [], finishTicks, createdAt: now });
+const run = (finishTicks = 3000): Run => ({ version: RUN_VERSION, seed: 42, name: 'Pro', events: [], score: 10000 - finishTicks, stats: [], finishTicks: 3840, createdAt: now });
 function memory() {
   const values = new Map<string, string>();
   return { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };

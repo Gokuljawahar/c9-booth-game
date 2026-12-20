@@ -1,6 +1,6 @@
 # Assets
 
-**All assets in this folder must be original.**
+**Use original artwork and sounds; document licensed fonts and other permitted assets.**
 
 - No Riot Games, Cloud9, or JetBrains trademarked art, logos, names, or sounds.
 - No copied sprites, music, or sound effects from other games without a license that allows reuse.
@@ -21,3 +21,17 @@
 
 These procedural visuals and sounds were authored for this project and are covered
 by the repository's MIT license. No third-party assets were added for these effects.
+
+## Broadcast visual system and bundled font
+
+- Barlow Condensed Bold, unmodified: `fonts/BarlowCondensed-Bold.ttf`.
+  Copyright 2017 The Barlow Project Authors. Licensed under SIL Open Font License
+  1.1; the complete license is bundled in `fonts/OFL.txt`. This font is not covered
+  by the project's MIT license.
+- Source: https://github.com/google/fonts/tree/main/ofl/barlowcondensed
+  (font file and OFL.txt downloaded from that repository).
+- The font loads locally before Phaser starts; there is no runtime font CDN.
+- Aircraft silhouettes, engine glow, nameplates, angled broadcast panels, timing
+  tower, transitions, layered parallax cloud fields and leaderboard bars are original
+  procedural Phaser Graphics artwork. No team marks, copied aircraft art, images,
+  icons or external textures are used. Parallax uses a fixed 30-cloud budget.

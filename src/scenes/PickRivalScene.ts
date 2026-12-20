@@ -1,31 +1,52 @@
 import Phaser from 'phaser';
 import { storage } from '../storage';
-import { TICKS_PER_SECOND } from '../sim/constants';
+
+import { FONT, BLUE, panel, aircraft, go } from '../ui/broadcast';
+import { moveSelection, numberedSelection } from '../ui/controls';
 
 export class PickRivalScene extends Phaser.Scene {
   constructor() { super('PickRivalScene'); }
   create(): void {
-    this.add.text(640, 75, 'CHOOSE YOUR RIVAL', { fontSize: '44px' }).setOrigin(0.5);
+    this.add.text(62, 70, 'SELECT YOUR RIVAL', { fontFamily: FONT, fontSize: '56px' });
+    this.add.text(64, 135, 'THEY SET THE STANDARD. YOU SET THE NEXT ONE.', { fontFamily: FONT, fontSize: '20px', color: '#7190ac' });
     const rivals = storage.rivals();
-    let page = 0;
+    let selected = rivals.length ? 0 : -1;
     const cards = this.add.container();
+    const race = (index: number) => go(this, 'RaceScene', { ghost: rivals[index], proMode: false });
     const draw = () => {
       cards.removeAll(true);
-      rivals.slice(page * 6, page * 6 + 6).forEach((run, index) => {
-        const x = 230 + index % 3 * 410;
-        const y = 210 + Math.floor(index / 3) * 180;
-        const card = this.add.rectangle(x, y, 370, 150, 0x204767).setInteractive({ useHandCursor: true });
-        card.on('pointerdown', () => this.scene.start('RaceScene', { ghost: run }));
-        const text = this.add.text(x, y, `${run.name}\n${(run.finishTicks / TICKS_PER_SECOND).toFixed(2)} s\n${storage.wins(run)} fans beat them today`, { fontSize: '20px', align: 'center', lineSpacing: 12 }).setOrigin(0.5);
-        cards.add([card, text]);
+      const page = Math.floor(Math.max(0, selected) / 6);
+      rivals.slice(page * 6, page * 6 + 6).forEach((run, slot) => {
+        const index = page * 6 + slot;
+        const x = 60 + slot % 3 * 395;
+        const y = 205 + Math.floor(slot / 3) * 175;
+        const frame = this.add.graphics();
+        panel(frame, x - 3, y - 3, 374, 153, selected === index ? BLUE : 0x25394f);
+        panel(frame, x, y, 368, 147, 0x122239);
+        panel(frame, x, y, 78, 147, BLUE, selected === index ? 0.3 : 0.09);
+        aircraft(frame, x + 47, y + 66, selected === index ? BLUE : 0x7190ac, 1, 0.75);
+        const text = this.add.text(x + 99, y + 20, `${String(slot + 1).padStart(2, '0')} / ${run.name}\n${run.score.toFixed(0)} PTS\n${storage.wins(run)} FANS BEAT THEM TODAY`, { fontFamily: FONT, fontSize: '23px', color: '#ffffff', lineSpacing: 7, wordWrap: { width: 250 } });
+        const hit = this.add.rectangle(x + 184, y + 73, 368, 147, 0, 0).setInteractive({ useHandCursor: true });
+        hit.on('pointerover', () => { if (selected !== index) { selected = index; draw(); } });
+        hit.on('pointerdown', () => race(index));
+        cards.add([frame, text, hit]);
       });
     };
     draw();
-    if (rivals.length > 6) this.add.text(640, 505, 'More rivals →', { fontSize: '26px' }).setOrigin(0.5)
-      .setInteractive({ useHandCursor: true }).on('pointerdown', () => { page = (page + 1) % Math.ceil(rivals.length / 6); draw(); });
-    this.add.text(640, 575, rivals.length ? 'Or fly solo' : 'No ghosts saved yet · Fly the first run', { fontSize: '26px', color: '#ffd477' }).setOrigin(0.5)
-      .setInteractive({ useHandCursor: true }).on('pointerdown', () => this.scene.start('RaceScene'));
-    this.add.text(640, 650, 'Back', { fontSize: '22px' }).setOrigin(0.5).setInteractive({ useHandCursor: true })
-      .on('pointerdown', () => this.scene.start('AttractScene'));
+    const keydown = (event: KeyboardEvent) => {
+      if (event.repeat) return;
+      if (event.key.startsWith('Arrow')) { event.preventDefault(); selected = moveSelection(selected, rivals.length, event.key); draw(); }
+      else if (event.key === 'Enter') { if (selected >= 0) race(selected); else go(this, 'RaceScene', { proMode: false }); }
+      else if (event.key.toLowerCase() === 's') go(this, 'RaceScene', { proMode: false });
+      else if (event.key === 'Escape') go(this, 'AttractScene');
+      else { const pick = numberedSelection(event.key, selected, rivals.length); if (pick !== null) race(pick); }
+    };
+    this.input.keyboard?.on('keydown', keydown);
+    this.events.once('shutdown', () => this.input.keyboard?.off('keydown', keydown));
+    if (rivals.length > 6) this.add.text(1120, 575, 'NEXT PAGE >', { fontFamily: FONT, fontSize: '23px' }).setOrigin(1, 0)
+      .setInteractive({ useHandCursor: true }).on('pointerdown', () => { selected = (Math.floor(selected / 6) * 6 + 6) % rivals.length; draw(); });
+    if (!rivals.length) this.add.text(640, 320, 'NO RIVALS SAVED / SET THE FIRST TIME', { fontFamily: FONT, fontSize: '32px', color: '#7190ac' }).setOrigin(0.5);
+    this.add.text(64, 583, '[S] SOLO FLIGHT', { fontFamily: FONT, fontSize: '30px', color: '#00aeef' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => go(this, 'RaceScene', { proMode: false }));
+    this.add.text(64, 650, 'ARROWS SELECT   /   ENTER RACE   /   1-6 DIRECT PICK   /   S SOLO   /   ESC BACK', { fontFamily: FONT, fontSize: '22px', color: '#7190ac' });
   }
 }

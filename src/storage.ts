@@ -10,7 +10,7 @@ export interface FanResult {
   gateGaps: (number | null)[];
 }
 interface BoothData { pros: Run[]; fans: FanResult[]; nextId: number; guestGhosts?: Run[] }
-const KEY = 'updraft.booth.v1';
+const KEY = 'ghost-aim.booth.v2';
 const day = (time: number) => new Date(time).toLocaleDateString('en-CA');
 export const initials = (value: string) => value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
 
@@ -45,17 +45,17 @@ export class BoothStorage {
     this.save();
   }
   fans(now = Date.now()): FanResult[] {
-    return this.data.fans.filter(result => day(result.run.createdAt) === day(now));
+    return this.data.fans.filter(result => result.run.version === RUN_VERSION && day(result.run.createdAt) === day(now));
   }
   leaderboard(now = Date.now()): FanResult[] {
-    return [...this.fans(now)].sort((a, b) => a.run.finishTicks - b.run.finishTicks || a.id - b.id).slice(0, 20);
+    return [...this.fans(now)].sort((a, b) => b.run.score - a.run.score || a.id - b.id).slice(0, 20);
   }
   wins(pro?: Run, now = Date.now()): number {
     return this.fans(now).filter(result => result.ghost
       && this.data.pros.some(saved => saved.seed === result.ghost?.seed
         && saved.createdAt === result.ghost?.createdAt && saved.name === result.ghost?.name)
       && (!pro || (result.ghost.seed === pro.seed && result.ghost.createdAt === pro.createdAt && result.ghost.name === pro.name))
-      && result.run.finishTicks < result.ghost.finishTicks).length;
+      && result.run.score > result.ghost.score).length;
   }
   rivals(now = Date.now()): Run[] {
     const best = this.leaderboard(now)[0];
@@ -87,7 +87,7 @@ export class BoothStorage {
     if (result) { result.run = { ...result.run, name: initials(name).padEnd(3, 'A') }; this.save(); }
   }
   rank(result: FanResult): number {
-    return 1 + this.fans(result.run.createdAt).filter(other => other.run.finishTicks < result.run.finishTicks).length;
+    return 1 + this.fans(result.run.createdAt).filter(other => other.run.score > result.run.score).length;
   }
 }
 export const storage = new BoothStorage();
