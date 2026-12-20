@@ -28,6 +28,11 @@
 - **Air produced:** `RaceScene` and `ResultScene`, with smooth drawing between sim steps, long tab-pause protection, and a gap timer based on when the ghost actually reached the same distance (so it counts the ghost's stalls). It also kept the visible cloud edge in line with the collision edge.
 - **Verified in the browser:** the title leads into the race; the sky, cloud walls, gates, HUD and stall indicator render correctly.
 
+### 2026-12-20: Prompt 4, booth flow (Air)
+- **Asked for:** attract, rival-pick and result screens, localStorage leaderboard, a daily "fans who beat the pros" counter, a "Today's Champ" fan ghost, and per-gate gaps for analytics.
+- **Air produced:** `AttractScene`, `PickRivalScene`, an updated `ResultScene`, and `BoothStorage`, which keeps working in memory if localStorage fails. 10 tests pass.
+- **Verified in the browser:** attract screen leads to Choose Your Rival, with an empty-state message; no console errors.
+
 ## Challenges solved
 
 ## Time saved

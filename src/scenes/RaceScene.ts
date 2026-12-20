@@ -14,6 +14,7 @@ export class RaceScene extends Phaser.Scene {
   private replay?: Replayer;
   private ghost?: Run;
   private ghostPositions: number[] = [];
+  private ghostGateTicks: (number | null)[] = [];
   private playerName = 'Pilot';
   private accumulator = 0;
   private countdown = COUNTDOWN_MS;
@@ -38,12 +39,14 @@ export class RaceScene extends Phaser.Scene {
     // Ghost arrival times at the player's distance give a real time gap,
     // including the time lost in stalls, rather than a speed-based estimate.
     this.ghostPositions = [0];
+    this.ghostGateTicks = [];
     if (data.ghost) {
       const preview = new Replayer(data.ghost);
       for (let tick = 0; tick < data.ghost.finishTicks; tick++) {
         preview.step();
         this.ghostPositions.push(preview.sim.x);
       }
+      this.ghostGateTicks = [...preview.sim.gateTicks];
     }
   }
 
@@ -91,6 +94,10 @@ export class RaceScene extends Phaser.Scene {
     if (this.recorder.sim.finished) {
       this.scene.start('ResultScene', {
         run: this.recorder.toRun(this.playerName, Date.now()), ghost: this.ghost,
+        gateGaps: this.recorder.sim.gateTicks.map((tick, index) => {
+          const ghostTick = this.ghostGateTicks[index];
+          return tick === null || ghostTick == null ? null : (tick - ghostTick) / TICKS_PER_SECOND;
+        }),
       });
     }
   }

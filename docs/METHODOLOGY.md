@@ -6,6 +6,18 @@
 
 ## Decisions and trade-offs
 
+- The booth starts in AttractScene, loops saved replays and leads into rival
+  selection, racing and results. Empty storage offers solo play; no sample run
+  is presented as a real pro. Pro recordings can be registered with storage.savePro.
+- BoothStorage persists pro runs and fan result history in a versioned localStorage
+  entry. Today's top 20, champion, ranks and pro-win counter are derived from that
+  history using the kiosk's local calendar date. Keeping every fan result preserves
+  gate analytics beyond the leaderboard cutoff. Ties are not wins.
+- Results save immediately with AAA initials, then update as initials are entered.
+  Today's Champ retains the fastest fan run's inputs and seed. Per-gate gaps are
+  seconds behind the rival; null denotes a gate missed by either racer or solo play.
+  Unavailable/full storage falls back to the current in-memory session.
+
 - RaceScene uses a millisecond accumulator for 60 Hz simulation and interpolates
   gliders between ticks. Long background frames are capped at 250 ms. A three-second
   countdown precedes input recording. Ghost arrival positions determine the live
@@ -27,6 +39,11 @@
   on the racing line, boosts, and stalls; physics still needs playtesting in a UI.
 
 ## Testing and QA
+
+- Storage tests cover reload persistence, top-20 ordering, initials, daily rollover,
+  pro-only wins, champion selection, retained gate gaps and storage failures.
+  Browser checks exercised keyboard entry from attract, solo selection, a full
+  scripted race, native initials entry, champion creation and idle return to attract.
 
 - Browser runtime checks exercised countdown freezing, keyboard and pointer input
   state, ghost opacity, a complete race and results handoff, and FIT resizing to
