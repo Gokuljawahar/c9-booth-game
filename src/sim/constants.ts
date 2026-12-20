@@ -2,6 +2,7 @@ export const TICKS_PER_SECOND = 60;
 export const DT = 1 / TICKS_PER_SECOND;
 export const WORLD_HEIGHT = 720;
 export const PLAYER_RADIUS = 12;
+export const WALL_SEPARATION = 0.5;
 export const BASE_SPEED = 320;
 export const MIN_SPEED = 220;
 export const MAX_SPEED = 600;

@@ -1,10 +1,42 @@
-import { describe, expect, it } from 'vitest';
-import { BASE_SPEED, COURSE_LENGTH, STALL_TICKS, WORLD_HEIGHT } from './constants';
+import { describe, expect, it, vi } from 'vitest';
+import { BASE_SPEED, COURSE_LENGTH, PLAYER_RADIUS, STALL_TICKS, TICKS_PER_SECOND, VERTICAL_SPEED, WORLD_HEIGHT } from './constants';
+import * as courseModule from './course';
 import { generateCourse } from './course';
 import { Rng } from './rng';
 import { Sim } from './sim';
 
 describe('deterministic simulation', () => {
+  it('does not re-stall when diving away from the top wall for ten seconds', () => {
+    // Isolate the top wall: the ordinary canyon floor would be a legitimate
+    // second collision after a few seconds of uninterrupted diving.
+    const course = generateCourse(42);
+    const generate = vi.spyOn(courseModule, 'generateCourse').mockReturnValue({
+      ...course,
+      gates: [],
+      segments: [{ startX: 0, endX: course.length, top: 80,
+        bottom: -VERTICAL_SPEED * 10 }],
+    });
+    try {
+      const sim = new Sim(42);
+      for (let tick = 0; tick < TICKS_PER_SECOND * 5 && !sim.stallTicks; tick++) {
+        sim.step(true);
+      }
+      expect(sim.stallTicks).toBe(STALL_TICKS);
+      expect(sim.y).toBeGreaterThan(80 + PLAYER_RADIUS);
+      let stalls = 1;
+      const hitX = sim.x;
+      for (let tick = 0; tick < TICKS_PER_SECOND * 10; tick++) {
+        const previousStall = sim.stallTicks;
+        sim.step(false);
+        if (previousStall === 0 && sim.stallTicks > 0) stalls++;
+      }
+      expect(stalls).toBeLessThanOrEqual(1);
+      expect(sim.x).toBeGreaterThan(hitX + BASE_SPEED);
+    } finally {
+      generate.mockRestore();
+    }
+  });
+
   it('replays a recorded input sequence through the finish with identical state', () => {
     const recorded = new Sim(12345);
     const inputs: boolean[] = [];

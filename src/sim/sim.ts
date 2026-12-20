@@ -1,7 +1,7 @@
 import {
   BASE_SPEED, DT, ENERGY_TRANSFER, MAX_MULTIPLIER, MAX_SPEED, MIN_SPEED,
   MULTIPLIER_STEP, PLAYER_RADIUS, SPEED_RECOVERY, STALL_TICKS,
-  STEERING_RESPONSE, VERTICAL_SPEED, WORLD_HEIGHT,
+  STEERING_RESPONSE, VERTICAL_SPEED, WALL_SEPARATION, WORLD_HEIGHT,
 } from './constants';
 import { generateCourse } from './course';
 import type { Course } from './course';
@@ -53,10 +53,15 @@ export class Sim {
       const end = Math.min(1, (wall.endX - previousX) / (this.x - previousX));
       const yStart = previousY + (this.y - previousY) * start;
       const yEnd = previousY + (this.y - previousY) * end;
-      if (Math.min(yStart, yEnd) <= wall.top + PLAYER_RADIUS
-        || Math.max(yStart, yEnd) >= WORLD_HEIGHT - wall.bottom - PLAYER_RADIUS) {
-        this.y = Math.max(wall.top + PLAYER_RADIUS,
-          Math.min(WORLD_HEIGHT - wall.bottom - PLAYER_RADIUS, this.y));
+      const top = wall.top + PLAYER_RADIUS;
+      const bottom = WORLD_HEIGHT - wall.bottom - PLAYER_RADIUS;
+      // Entering a thicker segment can also put the glider inside a wall.
+      // Merely starting on a boundary while moving away is not an impact.
+      const entersTop = yStart < top || (yEnd <= top && yEnd < yStart);
+      const entersBottom = yStart > bottom || (yEnd >= bottom && yEnd > yStart);
+      if (entersTop || entersBottom) {
+        this.y = Math.max(top + WALL_SEPARATION,
+          Math.min(bottom - WALL_SEPARATION, this.y));
         hit = true;
       }
     }
