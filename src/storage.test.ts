@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BoothStorage } from './storage';
+import { BoothStorage, STORAGE_KEY } from './storage';
 import { RUN_VERSION } from './sim/constants';
 import type { Run } from './sim/recording';
 
@@ -24,7 +24,7 @@ describe('booth storage', () => {
     expect(loaded.fans(now)).toHaveLength(25);
     expect(loaded.leaderboard(now)[0].run.name).toBe('XYZ');
     expect(loaded.wins(pro, now)).toBe(25);
-    expect(loaded.rivals(now)[1]).toEqual({ ...best.run, name: "Today's Champ" });
+    expect(loaded.rivals(now)[1]).toEqual({ ...run(3000), name: "Today's Champ" });
     expect(loaded.fans(now)[0].drillGaps).toEqual([0.2, null, -0.5]);
     expect(loaded.rank(best)).toBe(1);
   });
@@ -41,6 +41,43 @@ describe('booth storage', () => {
     expect(store.leaderboard(tomorrow)).toEqual([]);
     expect(store.rivals(tomorrow)).toEqual([pro]);
     expect(store.fans(now)).toHaveLength(3);
+  });
+  it('keeps 500 full-size sessions inside a 5 MB quota and drops the old format', () => {
+    const quota = 5 * 1024 * 1024;
+    const values = new Map([['ghost-aim.booth.v3', 'x'.repeat(quota - 100)]]);
+    const disk = {
+      getItem: (key: string) => values.get(key) ?? null,
+      removeItem: (key: string) => { values.delete(key); },
+      setItem: (key: string, value: string) => {
+        const others = [...values].reduce((sum, [k, v]) => sum + (k === key ? 0 : k.length + v.length), 0);
+        if (others + key.length + value.length > quota) throw new Error('quota');
+        values.set(key, value);
+      },
+    };
+    const events = Array.from({ length: 3840 }, (_, i) => [i, 1000 + i % 280, 100 + i % 600, i % 2 === 0] as const);
+    const stats = [1, 2, 3].map(n => ({ score: n * 1000, hits: 12, misses: 7, averageReactionMs: 433.3333333333333, accuracy: 63.1578947368421, timeOnTarget: 9.283333333333333 }));
+    const store = new BoothStorage(disk);
+    const pro = { ...run(), events, stats };
+    store.savePro(pro);
+    for (let i = 0; i < 500; i++) {
+      const result = store.record({ ...run(), events, stats, score: i, createdAt: now + i }, pro, [-1, 2, 3]);
+      store.rename(result.id, 'BOB');
+      expect(store.persistent).toBe(true);
+    }
+    const loaded = new BoothStorage(disk);
+    expect(loaded.fans(now)).toHaveLength(500);
+    expect(loaded.fans(now).every(fan => fan.run.name === 'BOB' && !('events' in fan.run))).toBe(true);
+    expect(loaded.leaderboard(now)[0].run.score).toBe(499);
+    expect(loaded.rivals(now).at(-1)?.events).toHaveLength(3840);
+    const bytes = values.get(STORAGE_KEY)!.length;
+    console.log(`500 sessions use ${(bytes / 1024).toFixed(0)} KB`);
+    expect(bytes).toBeLessThan(1024 * 1024);
+  });
+  it('clears the storage warning once saving works again', () => {
+    let full = true;
+    const store = new BoothStorage({ getItem: () => null, setItem: () => { if (full) throw new Error('quota'); } });
+    store.savePro(run()); expect(store.persistent).toBe(false);
+    full = false; store.record(run(), undefined, []); expect(store.persistent).toBe(true);
   });
   it('continues in memory when persistence fails or saved JSON is corrupt', () => {
     const store = new BoothStorage({ getItem: () => '{', setItem: () => { throw new Error('quota'); } });

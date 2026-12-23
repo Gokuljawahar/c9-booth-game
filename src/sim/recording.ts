@@ -41,7 +41,7 @@ export class Replayer {
   private nextEvent = 0;
   private pointer: PointerInput = { x: 640, y: 360, down: false };
   constructor(run: Run) {
-    if (run.version !== RUN_VERSION) throw new Error(`Unsupported run version: ${run.version}; glider runs cannot be replayed`);
+    if (run.version !== RUN_VERSION) throw new Error(`Unsupported run version: ${run.version}; record it again`);
     this.sim = new Session(run.seed);
     this.events = run.events.map(event => [...event]);
   }

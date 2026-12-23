@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { storage } from '../storage';
 import { proAnalytics } from '../analytics';
+import { returnWhenIdle, STAFF_IDLE_MS } from '../ui/idle';
 import { FONT, BLUE, panel, go } from '../ui/broadcast';
 export class AnalyticsScene extends Phaser.Scene {
   constructor() { super('AnalyticsScene'); }
   create(): void {
+    returnWhenIdle(this, STAFF_IDLE_MS);
     const style = { fontFamily: FONT, fontSize: '26px', color: '#ffffff' };
     this.add.text(64, 70, 'GHOST AIM / TODAY’S PRO ANALYTICS', { ...style, fontSize: '40px' });
     this.add.text(64, 130, `${storage.fans().length} SESSIONS / ${storage.wins()} FANS BEAT THE PROS`, style);

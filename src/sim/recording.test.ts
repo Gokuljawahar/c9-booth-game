@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Recorder, Replayer } from './recording';
 import { Session } from './drills/session';
 import { DisciplineDrill, FlickDrill, TrackDrill, quantize } from './drills/drills';
-import { DRILL_TICKS, SESSION_TICKS } from './drills/constants';
+import { DRILL_TICKS, SESSION_TICKS, TRACK_POINTS_PER_TICK } from './drills/constants';
 
 const input = (tick: number) => ({ x: (tick * 17) % 1281 + 0.3, y: (tick * 11) % 721 + 0.2, down: tick % 7 === 0 });
 describe('aim simulation', () => {
@@ -44,7 +44,7 @@ describe('aim simulation', () => {
     expect(replay.sim.score).toBeGreaterThan(0);
     expect(replay.sim.stats).toEqual(run.stats);
     expect(run.events.every(e => Number.isInteger(e[1]) && Number.isInteger(e[2]))).toBe(true);
-    expect(() => new Replayer({ ...run, version: 1 })).toThrow('Unsupported');
+    for (const version of [1, 2, 3]) expect(() => new Replayer({ ...run, version })).toThrow('Unsupported');
   });
   it('records only changes after quantization', () => {
     const recorder = new Recorder(1);
@@ -62,12 +62,25 @@ describe('aim simulation', () => {
     drill.step({ x, y, down: true }); expect(drill.score).toBe(-300);
     expect(drill.misses).toBe(misses + 1);
   });
+  it('rewards a faster discipline run over a slower one', () => {
+    const play = (delay: number) => {
+      const drill = new DisciplineDrill(42);
+      while (!drill.finished) {
+        const { x, y, kind } = drill.target;
+        drill.step({ x, y, down: kind === 'rival' && drill.tick % 60 === delay });
+      }
+      return drill;
+    };
+    const fast = play(15); const slow = play(40);
+    expect(fast.hits).toBe(slow.hits);
+    expect(fast.score).toBeGreaterThan(slow.score);
+  });
   it('scores precise quick flicks and tracking without requiring a press', () => {
     const flick = new FlickDrill(1); flick.step({ ...flick.target, down: true });
     expect(flick.hits).toBe(1); expect(flick.stats.averageReactionMs).toBeCloseTo(1000 / 60);
     const track = new TrackDrill(1);
     for (let i = 0; i < DRILL_TICKS; i++) track.step({ ...track.target, down: false });
-    expect(track.score).toBe(DRILL_TICKS); expect(track.stats.timeOnTarget).toBe(20);
+    expect(track.score).toBe(DRILL_TICKS * TRACK_POINTS_PER_TICK); expect(track.stats.timeOnTarget).toBe(20);
     expect(track.stats.accuracy).toBe(100);
   });
 });

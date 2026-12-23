@@ -13,7 +13,10 @@ No team marks, copied game art, images, icons or external textures are used.
 - Loaded locally before Phaser starts; no runtime font CDN.
 
 The font retains its OFL license. Original procedural artwork is covered by the
-repository MIT license. The drill screen uses no audio files or sound packs.
+repository MIT license. All sounds
+are original tones synthesized at run time in `src/ui/DrillSynth.ts`; there are no
+audio files or sound packs.
 
-The ghost trail is bounded at 30 samples and hit markers at 24. Arena geometry is
+The ghost trail is bounded at 40 samples, hit markers at 24, particles at 180 and
+sound voices at 10. Arena geometry is
 static; dynamic target/crosshair effects use a single Graphics object per frame.

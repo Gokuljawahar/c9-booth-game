@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { storage } from '../storage';
 import type { Run } from '../sim/recording';
 import { go } from '../ui/broadcast';
+import { returnWhenIdle, STAFF_IDLE_MS } from '../ui/idle';
 
 export class StaffScene extends Phaser.Scene {
   constructor() { super('StaffScene'); }
@@ -36,7 +37,11 @@ export class StaffScene extends Phaser.Scene {
     const file = document.createElement('input'); file.type = 'file'; file.accept = '.json,application/json';
     file.setAttribute('aria-label', 'Import ghost JSON');
     this.add.dom(640, 435, file);
+    // Never discard an unsaved pro recording, or leave while the file picker is open.
+    returnWhenIdle(this, STAFF_IDLE_MS, () => Boolean(run) || document.activeElement === file);
+    file.addEventListener('cancel', () => file.blur());
     file.onchange = async () => {
+      file.blur();
       const selected = file.files?.[0]; if (!selected) return;
       try {
         if (selected.size > 10000000) throw new Error('File exceeds 10 MB');

@@ -26,7 +26,7 @@ Pro ghosts stay. They are our differentiator, and the record/replay engine is al
 
 **New game: GHOST AIM.** Three 20-second aim drills, the core skill of the Cloud9 VALORANT pros who played at last year's booth. During each drill, **the pro's crosshair ghost moves on screen next to yours**, replaying their actual run on the exact same targets. You see the pro flick, live.
 
-- Aim trainers exist (Aim Lab, last year's Sky Drill). **Racing a pro's recorded crosshair on identical targets at a booth** is the gap.
+- Aim trainers exist (Aim Lab, last year's Sky Drill). Playing against recorded pro input isn't new either, so never claim "first" or "only". Our claim is narrower: **a scored duel against one person's real run, on identical targets, made for a booth and working offline.**
 - It is great to watch: two crosshairs racing, one of them a pro.
 - It looks like esports by default: dark UI, crosshairs, hit markers, timing numbers.
 - Original names and shapes only: no Riot agents, maps, weapons or sounds.

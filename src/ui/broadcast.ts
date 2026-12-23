@@ -50,6 +50,13 @@ export class BroadcastPlugin extends Phaser.Plugins.ScenePlugin {
     restyle(scene.children.list);
     liveBadge(scene);
     scene.add.text(1254, 704, 'GHOST AIM / BEAT THE PROS', { fontFamily: FONT, fontSize: '13px', color: '#7190ac' }).setOrigin(1, 1).setDepth(901);
+    const label = () => scene.sound.mute ? '[M] SOUND OFF' : '[M] SOUND ON';
+    const mute = scene.add.text(1254, 14, label(), { fontFamily: FONT, fontSize: '18px', color: '#7190ac', padding: { x: 8, y: 4 } })
+      .setOrigin(1, 0).setDepth(901).setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => { scene.sound.mute = !scene.sound.mute; });
+    const relabel = () => mute.setText(label());
+    scene.sound.on('mute', relabel);
+    scene.events.once('shutdown', () => scene.sound.off('mute', relabel));
     const wipe = scene.add.graphics().setDepth(20000);
     panel(wipe, -100, 0, 1500, 720, NAVY);
     panel(wipe, -100, 0, 40, 720, BLUE);

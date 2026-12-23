@@ -4,7 +4,7 @@
 - **JetBrains Air**: builds each feature from a scoped prompt (see `docs/AIR_PROMPTS.md`).
 - **Junie (in WebStorm)**: small, targeted fixes.
 - **WebStorm**: running, testing and debugging.
-- **Claude**: prompt drafting, code review, git.
+- **Claude Code**: planning, prompt drafting, code review, git, and the booth-readiness work of 23 December.
 
 ## Build log
 
@@ -56,6 +56,12 @@
 ### 2026-12-23: Ghost Aim branding and README (Claude)
 - **Asked for:** apply a prepared patch that removes the remaining Updraft wording and aircraft art from the booth screens and rewrites the README.
 - **Claude did:** tested the patch separately, pushed it, then merged it with the V2-2 work and resolved four text conflicts.
+
+### 2026-12-23: Booth readiness, duel and sound (Claude Code, not a JetBrains tool)
+- **Asked for:** review the repo against a written brief, then close the gaps in priority order.
+- **Review found:** Track was worth about 5% of a strong score and Discipline gave nearly everyone the same points, so the duel was often decided in the first drill. Browser storage filled after 35 to 44 scripted sessions against a ghost. The rival screen never timed out. The build used absolute paths that break when served from a subfolder.
+- **Claude Code produced:** balanced scoring (run version 4), summary-only session storage, idle resets, a relative build path, the two-sided score bar, "who hit first" callouts, a real ghost replay on the intro, synthesized sound and particles adapted from Air's earlier `RaceSynth` and `RaceEffects`, and a development-only repeated-session check.
+- **Left for JetBrains Air:** the second screen and the Pilot Card (prompts V2-4a and V2-4b).
 
 ## Challenges solved
 

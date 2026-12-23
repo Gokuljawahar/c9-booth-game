@@ -6,7 +6,7 @@ Ghost Aim is an aim game for event booths. A pro records one run, and fans play 
 
 Built for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3: Event Mini Game.
 
-> **Status: in development.** The game is playable from start to finish. The remaining visual polish, share card and sound are still to come. See [What's next](#whats-next).
+> **Status: in development.** The game is playable from start to finish. Real ghost recordings, the share card and the second screen are still to come. See [What's next](#whats-next).
 
 ## How to play
 
@@ -30,6 +30,7 @@ Today's best fan becomes a rival too, called "Today's Champ".
 | Screen | Controls |
 |---|---|
 | Drills | Mouse or touch to aim. Click, tap, Space or Enter to hit |
+| Anywhere except text boxes | `F` for fullscreen, `M` to mute |
 | Pick a rival | Arrow keys and Enter, `1` to `6` for a direct pick, `S` for solo, `Esc` to go back |
 | Result | Type your initials, then Enter. The game returns to the intro after 15 seconds without input |
 
@@ -39,6 +40,8 @@ Staff screens open from the intro screen:
 
 - **`Shift+P`, pro recording:** record a pro's run, name it and save it. You can also export all ghosts to a JSON file, or import them on another computer.
 - **`Shift+A`, analytics:** today's sessions and fan wins, plus each pro's fan win rate and the drill where fans lose the most points.
+
+Every screen returns to the intro when left alone: 15 seconds during a drill or on the result, 20 on the rival screen, and 60 on staff screens. An abandoned drill isn't saved. A staff recording waiting for a name is never discarded.
 
 Scores and ghosts are saved in the browser, so no server or account is needed. If browser storage isn't available, the game still works, but results are lost when the page closes.
 
@@ -77,11 +80,11 @@ To publish it, upload the contents of `dist/` to itch.io as an HTML5 game. On Ve
 - [x] Three drills, recording and replay
 - [x] Rival selection, daily leaderboard, staff recording, ghost import and export
 - [x] Drill screen: pro name plate and trail, live score gap, countdown and instructions
-- [ ] Ghost Aim branding on every screen
+- [x] Ghost Aim branding on every screen
 - [x] Per-drill analytics for staff
 - [ ] Pilot Card: a downloadable result card with a QR code
 - [ ] Second-screen leaderboard for a booth monitor
-- [ ] Sound and hit effects
+- [x] Sound and hit effects
 - [ ] Real recordings for the sample ghosts
 
 The full plan is in the [product brief](docs/PRODUCT_BRIEF.md).
@@ -90,7 +93,7 @@ The full plan is in the [product brief](docs/PRODUCT_BRIEF.md).
 
 - **JetBrains Air** builds each feature from a scoped prompt.
 - **Junie in WebStorm** handles small, targeted fixes.
-- **Claude** helps with prompt drafting, code review and git.
+- **Claude Code**, which isn't a JetBrains tool, handles planning, review and git. It also built the scoring balance, booth-safety, duel and sound work of 23 December.
 
 [AI_SHOWCASE.md](AI_SHOWCASE.md) logs what each tool was asked for, what it produced and what review found.
 
@@ -102,7 +105,8 @@ The project began as a glider racing game called Updraft. The recording and repl
 src/scenes/       game screens, one class per file
 src/sim/          recording, replay and seeded random numbers
 src/sim/drills/   the three drills and the session that runs them
-src/ui/           shared visuals and keyboard controls
+src/ui/           shared visuals, sound, idle reset and keyboard controls
+src/dev/          development-only repeated-session check
 src/storage.ts    scores, leaderboard and saved ghosts
 src/ghosts.ts     ghost import checks
 public/ghosts/    sample ghost templates

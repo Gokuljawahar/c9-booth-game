@@ -27,7 +27,7 @@ export function validateRun(value: unknown): Run {
   if (replay.sim.score !== r.score || JSON.stringify(replay.sim.stats) !== JSON.stringify(r.stats)) throw new Error('Ghost score/stats do not match replay');
   return r;
 }
-export const ghostId = (run: Run) => JSON.stringify([run.seed, run.createdAt, run.name]);
+export const ghostId = (run: Pick<Run, 'seed' | 'createdAt' | 'name'>) => JSON.stringify([run.seed, run.createdAt, run.name]);
 export interface GhostFile { version: 1; pros: Run[]; fans: Run[] }
 export function parseGhostFile(text: string): GhostFile {
   if (text.length > 10000000) throw new Error('File exceeds 10 MB');

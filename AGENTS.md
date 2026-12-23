@@ -2,7 +2,7 @@
 
 ## Project
 
-Browser arcade mini game for the Cloud9 x JetBrains Sky's The Limit Hackathon 2026 (Category 3: Event Mini Game). The current implementation is a title screen with a placeholder start action.
+Browser arcade mini game for the Cloud9 x JetBrains Sky's The Limit Hackathon 2026 (Category 3: Event Mini Game). The game is Ghost Aim: three 20-second aim drills (Flick, Track, Discipline) played against the recorded crosshair of a real person on identical targets. The flow is intro, rival pick, drills, result, intro.
 
 Target short, booth-friendly rounds of 60-90 seconds, mouse or touch controls understandable within 10 seconds, and an end screen with a score and QR code or share prompt. Keep the game smooth in a standard kiosk browser.
 
@@ -10,8 +10,11 @@ Target short, booth-friendly rounds of 60-90 seconds, mouse or touch controls un
 
 - Phaser 3, TypeScript, and Vite; use npm with the existing package-lock.json.
 - src/main.ts creates the Phaser game, registers scenes, and configures a 1280x720 canvas with FIT scaling and centered alignment.
+- src/sim/ is the deterministic 60 Hz simulation and record/replay code, with no Phaser imports. Changing scoring, targets or timing invalidates recorded ghosts: bump RUN_VERSION and do it only before real ghosts are recorded.
+- src/storage.ts keeps fan sessions as summaries without input events, so a long event fits in browser storage. Do not store full recordings per session.
+- src/dev/ holds development-only checks that must stay out of production builds.
 - src/scenes/ contains scene classes, one class per file. Register new scenes in src/main.ts.
-- Put reusable game objects in src/objects/ and UI widgets in src/ui/; create these directories when needed.
+- Put shared drawing, sound and UI helpers in src/ui/. Unattended screens return to the intro through src/ui/idle.ts.
 - public/assets/ contains static game assets. See public/assets/README.md for asset requirements.
 - docs/METHODOLOGY.md and AI_SHOWCASE.md capture process and AI tooling evidence.
 - Follow the existing project guidance in .junie/guidelines.md.
@@ -22,7 +25,8 @@ Target short, booth-friendly rounds of 60-90 seconds, mouse or touch controls un
 - npm run dev: start Vite; use the URL it prints.
 - npm run build: run TypeScript checking and generate the production bundle in dist/.
 - npm run preview: serve the production build locally after building.
-- Run npm run build for code changes and before pushing. No automated test or lint scripts are currently configured.
+- Run npm run build for code changes and before pushing. Run npm test for the Vitest suite. No lint script is configured.
+- npm run dev, then open /?soak=20: play 20 scripted sessions through the real screens and log a report to the console.
 - For gameplay or UI changes, also verify the affected flow in a browser, including pointer/touch interactions and resizing. Report checks performed and any checks that could not be completed.
 - Deployments use static dist/ output for itch.io or Vercel.
 

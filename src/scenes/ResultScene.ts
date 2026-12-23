@@ -18,13 +18,13 @@ export class ResultScene extends Phaser.Scene {
     this.add.text(640, 115, gap === undefined ? 'SESSION COMPLETE' : gap > 0 ? 'YOU BEAT THE GHOST' : gap === 0 ? 'DEAD HEAT' : 'THE CHASE CONTINUES', { ...style, fontSize: '58px' }).setOrigin(0.5);
     this.add.text(440, 252, `${run.score.toFixed(0)} PTS`, { ...style, fontSize: '58px' }).setOrigin(0.5);
     this.add.text(840, 252, `P${storage.rank(result)}\nTODAY`, { ...style, fontSize: '36px', color: '#00aeef' }).setOrigin(0.5);
-    if (ghost && gap !== undefined) this.add.text(640, 322, `${ghost.name.toUpperCase()} / ${ghost.score.toFixed(0)} PTS   |   ${gap > 0 ? '+' : ''}${gap.toFixed(2)} PTS`, { ...style, fontSize: '22px' }).setOrigin(0.5);
+    if (ghost && gap !== undefined) this.add.text(640, 322, `${ghost.name.toUpperCase()} / ${ghost.score.toFixed(0)} PTS   |   ${gap > 0 ? '+' : ''}${gap.toFixed(0)} PTS`, { ...style, fontSize: '22px' }).setOrigin(0.5);
     this.add.text(640, 385, 'YOUR INITIALS / THREE LETTERS', { ...style, fontSize: '20px', color: '#7190ac' }).setOrigin(0.5);
     const input = document.createElement('input');
     input.value = 'AAA'; input.maxLength = 3; input.setAttribute('aria-label', 'Three-letter initials');
     input.autocomplete = 'off'; input.style.cssText = 'width:180px;font:700 40px Barlow Condensed;text-align:center;text-transform:uppercase;padding:8px';
     this.add.dom(640, 450, input);
-    const save = () => { storage.rename(result.id, input.value); input.blur(); go(this, 'PickRivalScene'); };
+    const save = () => { storage.rename(result.id, input.value); input.blur(); go(this, 'AttractScene'); };
     const idle = this.time.delayedCall(15000, () => go(this, 'AttractScene'));
     const resetIdle = () => { idle.reset({ delay: 15000, callback: () => go(this, 'AttractScene') }); };
     const edit = () => { input.value = initials(input.value); storage.rename(result.id, input.value); resetIdle(); };
@@ -33,7 +33,7 @@ export class ResultScene extends Phaser.Scene {
     window.addEventListener('keydown', keydown);
     this.input.on('pointerdown', resetIdle);
     this.time.delayedCall(300, () => { input.focus({ preventScroll: true }); input.select(); });
-    this.add.text(640, 555, '[ ENTER ] SAVE & CONTINUE', { ...style, color: '#00aeef', fontSize: '32px' }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', save);
+    this.add.text(640, 555, '[ ENTER ] SAVE & FINISH', { ...style, color: '#00aeef', fontSize: '32px' }).setOrigin(0.5).setInteractive({ useHandCursor: true }).on('pointerdown', save);
     this.add.text(640, 640, storage.persistent ? 'TYPE INITIALS / ENTER CONFIRM / RETURNS TO INTRO AFTER 15 SEC IDLE' : 'STORAGE UNAVAILABLE / SESSION ONLY / ENTER CONFIRM', { ...style, fontSize: '19px', color: '#7190ac' }).setOrigin(0.5);
     this.events.once('shutdown', () => {
       storage.rename(result.id, input.value); input.removeEventListener('input', edit);

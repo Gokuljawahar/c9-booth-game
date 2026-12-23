@@ -2,11 +2,13 @@ import Phaser from 'phaser';
 import { storage } from '../storage';
 
 import { FONT, BLUE, panel, crosshair, go } from '../ui/broadcast';
+import { returnWhenIdle, IDLE_MS } from '../ui/idle';
 import { moveSelection, numberedSelection } from '../ui/controls';
 
 export class PickRivalScene extends Phaser.Scene {
   constructor() { super('PickRivalScene'); }
   create(): void {
+    returnWhenIdle(this, IDLE_MS);
     this.add.text(62, 70, 'SELECT YOUR RIVAL', { fontFamily: FONT, fontSize: '56px' });
     this.add.text(64, 135, 'THEY SET THE STANDARD. YOU SET THE NEXT ONE.', { fontFamily: FONT, fontSize: '20px', color: '#7190ac' });
     const rivals = storage.rivals();

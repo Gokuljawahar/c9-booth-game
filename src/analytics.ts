@@ -2,7 +2,7 @@ import type { Run } from './sim/recording';
 import type { FanResult } from './storage';
 import { ghostId } from './ghosts';
 export const DRILL_NAMES = ['FLICK', 'TRACK', 'DISCIPLINE'] as const;
-export function scoreGaps(run: Run, ghost?: Run): (number | null)[] {
+export function scoreGaps(run: Pick<Run, 'stats'>, ghost?: Pick<Run, 'stats'>): (number | null)[] {
   return DRILL_NAMES.map((_, i) => ghost ? run.stats[i].score - ghost.stats[i].score : null);
 }
 export function proAnalytics(pro: Run, fans: FanResult[]) {

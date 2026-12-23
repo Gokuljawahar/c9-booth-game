@@ -1,5 +1,7 @@
 # Sample recordings
 
+Scoring is locked at run version 4. Recordings made with earlier versions are rejected.
+
 The three sample JSON files are empty collection templates, not invented player
 recordings. Record them yourself before shipping the demo:
 

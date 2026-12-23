@@ -1,5 +1,6 @@
 import { Rng } from '../rng';
-import { ALLY_PENALTY, DRILL_TICKS, HEIGHT, HZ, POPUP_TICKS, RADIUS, WIDTH } from './constants';
+import { ALLY_PENALTY, DRILL_TICKS, FLICK_BASE, FLICK_PRECISION, FLICK_SPEED, HEIGHT, HZ, POPUP_TICKS, RADIUS,
+  RIVAL_BASE, RIVAL_SPEED, TRACK_POINTS_PER_TICK, WIDTH } from './constants';
 
 export interface PointerInput { x: number; y: number; down: boolean }
 export interface Target { x: number; y: number; radius: number; kind: 'rival' | 'ally' }
@@ -49,7 +50,7 @@ export class FlickDrill extends Drill {
       if (!this.resolved && this.inside(input)) {
         const reaction = this.tick - this.spawned + 1;
         const precision = 1 - Math.hypot(input.x - this.target.x, input.y - this.target.y) / RADIUS;
-        this.score += Math.round(100 + 400 * precision + 500 / (1 + reaction / HZ));
+        this.score += Math.round(FLICK_BASE + FLICK_PRECISION * precision + FLICK_SPEED / (1 + reaction / HZ));
         this.hits++; this.reactions++; this.reactionTicks += reaction;
         this.resolved = true;
       } else {
@@ -79,7 +80,7 @@ export class TrackDrill extends Drill {
     if (this.finished) return;
     const input = quantize(raw);
     if (this.inside(input)) {
-      this.score++; this.onTarget++; this.hits++;
+      this.score += TRACK_POINTS_PER_TICK; this.onTarget++; this.hits++;
       if (!this.entered) { this.reactionTicks += this.tick + 1; this.reactions++; this.entered = true; }
     } else this.misses++;
     this.tick++; this.position();
@@ -96,7 +97,11 @@ export class DisciplineDrill extends Drill {
     if (input.down && !this.held) {
       if (!this.resolved && this.inside(input)) {
         if (this.target.kind === 'ally') { this.score -= ALLY_PENALTY; this.misses++; }
-        else { this.score += 500; this.hits++; this.reactions++; this.reactionTicks += this.tick - this.spawned + 1; }
+        else {
+          const reaction = this.tick - this.spawned + 1;
+          this.score += Math.round(RIVAL_BASE + RIVAL_SPEED * (1 - reaction / POPUP_TICKS));
+          this.hits++; this.reactions++; this.reactionTicks += reaction;
+        }
         this.resolved = true;
       } else this.misses++;
     }
