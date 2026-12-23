@@ -6,12 +6,12 @@ export const FONT = 'Barlow Condensed';
 export function panel(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number, height: number, color = 0x14263c, alpha = 1): void {
   g.fillStyle(color, alpha).fillPoints([{ x: x + 16, y }, { x: x + width, y }, { x: x + width - 16, y: y + height }, { x, y: y + height }], true);
 }
-export function aircraft(g: Phaser.GameObjects.Graphics, x: number, y: number, color = BLUE, alpha = 1, scale = 1): void {
-  g.fillStyle(BLUE, alpha * 0.12).fillEllipse(x - 25 * scale, y, 80 * scale, 25 * scale);
-  g.fillStyle(0x9de8ff, alpha * 0.8).fillTriangle(x - 40 * scale, y, x - 17 * scale, y - 4 * scale, x - 17 * scale, y + 4 * scale);
-  const points = [36, 0, 5, -6, -17, -25, -25, -25, -17, -5, -29, -10, -33, -8, -27, 0, -33, 8, -29, 10, -17, 5, -25, 25, -17, 25, 5, 6];
-  g.fillStyle(color, alpha).fillPoints(Array.from({ length: points.length / 2 }, (_, i) => ({ x: x + points[i * 2] * scale, y: y + points[i * 2 + 1] * scale })), true);
-  g.fillStyle(0x0b1220, alpha).fillEllipse(x + 7 * scale, y, 17 * scale, 4 * scale);
+export function crosshair(g: Phaser.GameObjects.Graphics, x: number, y: number, color = BLUE, alpha = 1, scale = 1): void {
+  g.lineStyle(3 * scale, color, alpha).strokeCircle(x, y, 18 * scale);
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    g.lineBetween(x + dx * 11 * scale, y + dy * 11 * scale, x + dx * 28 * scale, y + dy * 28 * scale);
+  }
+  g.fillStyle(color, alpha).fillCircle(x, y, 3 * scale);
 }
 
 const leaving = new WeakSet<Phaser.Scene>();
@@ -46,7 +46,7 @@ export class BroadcastPlugin extends Phaser.Plugins.ScenePlugin {
     const chrome = scene.add.graphics().setDepth(900);
     panel(chrome, 26, 14, 90, 26, BLUE);
     scene.add.text(44, 16, '● LIVE', { fontFamily: FONT, fontSize: '18px', color: '#ffffff' }).setDepth(901);
-    scene.add.text(1254, 704, 'UPDRAFT / AIR RACING', { fontFamily: FONT, fontSize: '13px', color: '#7190ac' }).setOrigin(1, 1).setDepth(901);
+    scene.add.text(1254, 704, 'GHOST AIM / BEAT THE PROS', { fontFamily: FONT, fontSize: '13px', color: '#7190ac' }).setOrigin(1, 1).setDepth(901);
     const wipe = scene.add.graphics().setDepth(20000);
     panel(wipe, -100, 0, 1500, 720, NAVY);
     panel(wipe, -100, 0, 40, 720, BLUE);

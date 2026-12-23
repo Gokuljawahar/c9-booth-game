@@ -17,21 +17,21 @@ export class AttractScene extends Phaser.Scene {
     this.racers = rivals.map(run => new Replayer(run));
     this.graphics = this.add.graphics();
     this.labels = rivals.map(run => this.add.text(0, 0, run.name.toUpperCase(), { fontFamily: FONT, fontSize: '17px', color: '#ffffff', backgroundColor: '#14263c', padding: { x: 8, y: 3 } }));
-    this.add.text(62, 100, 'UPDRAFT / BOOTH CHALLENGE', { fontFamily: FONT, fontSize: '24px', color: '#00aeef' });
+    this.add.text(62, 100, 'GHOST AIM / BOOTH CHALLENGE', { fontFamily: FONT, fontSize: '24px', color: '#00aeef' });
     this.add.text(56, 144, 'BEAT\nTHE PROS.', { fontFamily: FONT, fontSize: '112px', lineSpacing: -24, color: '#ffffff' });
     this.add.text(64, 390, 'THE PROS LEFT. THEIR GHOSTS DIDN’T.', { fontFamily: FONT, fontSize: '25px', color: '#7190ac' });
     this.add.text(64, 445, `${String(storage.wins()).padStart(3, '0')} / FANS BEAT THE PROS TODAY`, { fontFamily: FONT, fontSize: '22px', color: '#00aeef' });
     const board = storage.leaderboard().slice(0, 5);
-    this.add.text(850, 105, 'TODAY / TIMING CLASSIFICATION', { fontFamily: FONT, fontSize: '22px', color: '#7190ac' });
+    this.add.text(850, 105, 'TODAY / LEADERBOARD', { fontFamily: FONT, fontSize: '22px', color: '#7190ac' });
     const rows = board.length ? board : [null];
     rows.forEach((result, index) => {
       const row = this.add.container(1320, 158 + index * 64);
       const frame = this.add.graphics(); panel(frame, 0, 0, 365, 52, 0x14263c); panel(frame, 0, 0, 5, 52, BLUE);
-      const text = this.add.text(18, 12, result ? `${String(index + 1).padStart(2, '0')}   ${result.run.name}           ${result.run.score.toFixed(0)}` : 'NO TIMES YET / SET THE BENCHMARK', { fontFamily: FONT, fontSize: '24px' });
+      const text = this.add.text(18, 12, result ? `${String(index + 1).padStart(2, '0')}   ${result.run.name}           ${result.run.score.toFixed(0)}` : 'NO SCORES YET / SET THE BENCHMARK', { fontFamily: FONT, fontSize: '24px' });
       row.add([frame, text]);
       this.tweens.add({ targets: row, x: 850, duration: 650, delay: index * 110 + 200, ease: 'Cubic.easeOut' });
     });
-    this.add.text(64, 609, '[ ENTER ]  JOIN THE GRID', { fontFamily: FONT, fontSize: '36px', color: '#ffffff' });
+    this.add.text(64, 609, '[ ENTER ]  START YOUR RUN', { fontFamily: FONT, fontSize: '36px', color: '#ffffff' });
     this.add.text(64, 660, 'ANY KEY / CLICK / TOUCH TO START', { fontFamily: FONT, fontSize: '19px', color: '#7190ac' });
     const start = () => go(this, 'PickRivalScene');
     const keydown = (event: KeyboardEvent) => {
@@ -55,10 +55,10 @@ export class AttractScene extends Phaser.Scene {
     }
     this.racers.forEach((racer, index) => {
       const x = ((racer.sim.pointer.x * 0.4 + this.clock * 80 + index * 280) % 1550) - 100;
-      const y = 505 + index * 16 + (racer.sim.pointer.y - 360) * 0.08;
+      const y = 522 + index * 9 + (racer.sim.pointer.y - 360) * 0.05; // stays between the fan counter and the start prompt
       g.lineStyle(2, BLUE, 0.6).strokeCircle(x, y, 14);
       this.labels[index]?.setPosition(x + 30, y - 26);
     });
-    if (!this.racers.length) g.lineStyle(2, BLUE).strokeCircle(660 + Math.sin(this.clock) * 25, 490, 20);
+    if (!this.racers.length) g.lineStyle(2, BLUE).strokeCircle(660 + Math.sin(this.clock) * 25, 535, 20);
   }
 }

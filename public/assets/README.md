@@ -31,7 +31,7 @@ by the repository's MIT license. No third-party assets were added for these effe
 - Source: https://github.com/google/fonts/tree/main/ofl/barlowcondensed
   (font file and OFL.txt downloaded from that repository).
 - The font loads locally before Phaser starts; there is no runtime font CDN.
-- Aircraft silhouettes, engine glow, nameplates, angled broadcast panels, timing
+- Crosshair icons, nameplates, angled broadcast panels, timing
   tower, transitions, layered parallax cloud fields and leaderboard bars are original
-  procedural Phaser Graphics artwork. No team marks, copied aircraft art, images,
+  procedural Phaser Graphics artwork. No team marks, copied art, images,
   icons or external textures are used. Parallax uses a fixed 30-cloud budget.

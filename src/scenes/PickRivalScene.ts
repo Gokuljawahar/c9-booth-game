@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { storage } from '../storage';
 
-import { FONT, BLUE, panel, aircraft, go } from '../ui/broadcast';
+import { FONT, BLUE, panel, crosshair, go } from '../ui/broadcast';
 import { moveSelection, numberedSelection } from '../ui/controls';
 
 export class PickRivalScene extends Phaser.Scene {
@@ -24,7 +24,7 @@ export class PickRivalScene extends Phaser.Scene {
         panel(frame, x - 3, y - 3, 374, 153, selected === index ? BLUE : 0x25394f);
         panel(frame, x, y, 368, 147, 0x122239);
         panel(frame, x, y, 78, 147, BLUE, selected === index ? 0.3 : 0.09);
-        aircraft(frame, x + 47, y + 66, selected === index ? BLUE : 0x7190ac, 1, 0.75);
+        crosshair(frame, x + 42, y + 73, selected === index ? BLUE : 0x7190ac, 1, 0.9);
         const text = this.add.text(x + 99, y + 20, `${String(slot + 1).padStart(2, '0')} / ${run.name}\n${run.score.toFixed(0)} PTS\n${storage.wins(run)} FANS BEAT THEM TODAY`, { fontFamily: FONT, fontSize: '23px', color: '#ffffff', lineSpacing: 7, wordWrap: { width: 250 } });
         const hit = this.add.rectangle(x + 184, y + 73, 368, 147, 0, 0).setInteractive({ useHandCursor: true });
         hit.on('pointerover', () => { if (selected !== index) { selected = index; draw(); } });
@@ -45,8 +45,8 @@ export class PickRivalScene extends Phaser.Scene {
     this.events.once('shutdown', () => this.input.keyboard?.off('keydown', keydown));
     if (rivals.length > 6) this.add.text(1120, 575, 'NEXT PAGE >', { fontFamily: FONT, fontSize: '23px' }).setOrigin(1, 0)
       .setInteractive({ useHandCursor: true }).on('pointerdown', () => { selected = (Math.floor(selected / 6) * 6 + 6) % rivals.length; draw(); });
-    if (!rivals.length) this.add.text(640, 320, 'NO RIVALS SAVED / SET THE FIRST TIME', { fontFamily: FONT, fontSize: '32px', color: '#7190ac' }).setOrigin(0.5);
-    this.add.text(64, 583, '[S] SOLO FLIGHT', { fontFamily: FONT, fontSize: '30px', color: '#00aeef' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => go(this, 'RaceScene', { proMode: false }));
-    this.add.text(64, 650, 'ARROWS SELECT   /   ENTER RACE   /   1-6 DIRECT PICK   /   S SOLO   /   ESC BACK', { fontFamily: FONT, fontSize: '22px', color: '#7190ac' });
+    if (!rivals.length) this.add.text(640, 320, 'NO RIVALS SAVED / SET THE FIRST SCORE', { fontFamily: FONT, fontSize: '32px', color: '#7190ac' }).setOrigin(0.5);
+    this.add.text(64, 583, '[S] SOLO RUN', { fontFamily: FONT, fontSize: '30px', color: '#00aeef' }).setInteractive({ useHandCursor: true }).on('pointerdown', () => go(this, 'RaceScene', { proMode: false }));
+    this.add.text(64, 650, 'ARROWS SELECT   /   ENTER PLAY   /   1-6 DIRECT PICK   /   S SOLO   /   ESC BACK', { fontFamily: FONT, fontSize: '22px', color: '#7190ac' });
   }
 }

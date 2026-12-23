@@ -1,39 +1,120 @@
-# Updraft — Beat the Pros
+# Ghost Aim: Beat the Pros
 
-Arcade mini game for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** (Category 3: Event Mini Game).
+**The pros left. Their ghosts didn't.**
 
-Built with Phaser 3, TypeScript, and Vite. Developed in WebStorm with JetBrains Junie / Air.
+Ghost Aim is an aim game for event booths. A pro records one run, and fans play against it all weekend. The pro's crosshair moves on screen next to yours, replaying their real run on the exact same targets.
 
-## Requirements
-- Node.js LTS (tested on Node 26) and npm
-- pnpm is optional; this repo uses npm (`package-lock.json`)
+Built for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3: Event Mini Game.
 
-## Run locally
+> **Status: in development.** The game is playable from start to finish. The final visuals, share card and sound are still to come. See [What's next](#whats-next).
+
+## How to play
+
+A session has three 20-second drills and takes just over a minute.
+
+| Drill | What you do | What scores |
+|---|---|---|
+| **Flick** | Click one target at a time | Speed and accuracy |
+| **Track** | Keep your crosshair on a moving target, no clicking | Time on target |
+| **Discipline** | Click the red rivals and leave the blue allies alone | Rivals hit. Hitting an ally costs 300 points |
+
+1. Press any key, click or touch to start.
+2. Pick a rival, or play solo.
+3. Play the three drills.
+4. See your score against the ghost and your rank for the day, then enter your initials.
+
+Today's best fan becomes a rival too, called "Today's Champ".
+
+### Controls
+
+| Screen | Controls |
+|---|---|
+| Drills | Mouse or touch to aim, click or tap to hit |
+| Pick a rival | Arrow keys and Enter, `1` to `6` for a direct pick, `S` for solo, `Esc` to go back |
+| Result | Type your initials, then Enter. The game returns to the intro after 15 seconds without input |
+
+## Running a booth
+
+Staff screens open from the intro screen:
+
+- **`Shift+P`, pro recording:** record a pro's run, name it and save it. You can also export all ghosts to a JSON file, or import them on another computer.
+- **`Shift+A`, analytics:** today's sessions and fan wins.
+
+Scores and ghosts are saved in the browser, so no server or account is needed. If browser storage isn't available, the game still works, but results are lost when the page closes.
+
+The sample ghost files in `public/ghosts/` are empty templates, so **a new install has no rivals until you record one**. See the [recording steps](public/ghosts/README.md).
+
+## How the ghosts work
+
+- The game runs at a fixed 60 steps per second, and the targets come from a seed. The same seed and the same input always give the same result.
+- A recording stores only the changes in pointer position and clicks, not video.
+- When you play a ghost, the game replays those inputs on the same targets you see.
+- Imported ghosts are replayed first and rejected if the score doesn't match, so a score can't be changed just by editing the file.
+
+More detail is in [docs/METHODOLOGY.md](docs/METHODOLOGY.md).
+
+## Run it locally
+
+You need a current Node.js LTS release and npm.
+
 ```bash
 npm install
 npm run dev
 ```
-Then open the URL Vite prints (default http://localhost:5173).
 
-## Build
+Open the address Vite prints, usually http://localhost:5173.
+
 ```bash
-npm run build     # type-check (tsc) + production bundle into dist/
-npm run preview   # serve the production build locally
+npm test          # run the tests
+npm run build     # type-check and build into dist/
+npm run preview   # serve the build locally
 ```
 
-## Deploy
-- **itch.io:** upload the contents of `dist/` as an HTML5 game.
-- **Vercel:** import the repo, framework preset "Vite", build command `npm run build`, output `dist`.
+To publish it, upload the contents of `dist/` to itch.io as an HTML5 game. On Vercel, import the repo with the Vite preset, `npm run build` as the build command and `dist` as the output folder.
+
+## What's next
+
+- [x] Three drills, recording and replay
+- [x] Rival selection, daily leaderboard, staff recording, ghost import and export
+- [ ] Final drill screen: pro name plate and trail, live score gap, countdown and instructions
+- [ ] Ghost Aim branding on every screen
+- [ ] Per-drill analytics for staff
+- [ ] Pilot Card: a downloadable result card with a QR code
+- [ ] Second-screen leaderboard for a booth monitor
+- [ ] Sound and hit effects
+- [ ] Real recordings for the sample ghosts
+
+The full plan is in the [product brief](docs/PRODUCT_BRIEF.md).
+
+## Built with JetBrains tools
+
+- **JetBrains Air** builds each feature from a scoped prompt.
+- **Junie in WebStorm** handles small, targeted fixes.
+- **Claude** helps with prompt drafting, code review and git.
+
+[AI_SHOWCASE.md](AI_SHOWCASE.md) logs what each tool was asked for, what it produced and what review found.
+
+The project began as a glider racing game called Updraft. The recording and replay system carried over, and the glider was replaced with aim drills because they are closer to what esports pros do.
 
 ## Project layout
+
 ```
-src/scenes/    Phaser scenes (one class per file)
-src/objects/   reusable game objects
-src/ui/        UI widgets
-public/assets/ original assets only (see its README)
-docs/          methodology notes
-.junie/        Junie guidelines (committed on purpose)
+src/scenes/       game screens, one class per file
+src/sim/          recording, replay and seeded random numbers
+src/sim/drills/   the three drills and the session that runs them
+src/ui/           shared visuals and keyboard controls
+src/storage.ts    scores, leaderboard and saved ghosts
+src/ghosts.ts     ghost import checks
+public/ghosts/    sample ghost templates
+docs/             product brief, method notes and prompts
 ```
 
+## Fair play
+
+- Ghosts from the developer are labelled as samples, never as a real pro.
+- A real pro's name is used only with their consent.
+- The game art contains no Cloud9, Riot Games or JetBrains logos.
+
 ## Licence
-MIT — see [LICENSE](LICENSE).
+
+The code is under the [MIT licence](LICENSE). The Barlow Condensed font is under the [SIL Open Font License](public/assets/fonts/OFL.txt).

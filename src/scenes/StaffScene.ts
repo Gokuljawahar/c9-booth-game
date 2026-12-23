@@ -29,7 +29,7 @@ export class StaffScene extends Phaser.Scene {
     } else button(205, 'Record a new pro run', () => go(this, 'RaceScene', { seed: 42, proMode: true }));
     button(365, 'Export all ghosts', () => {
       const url = URL.createObjectURL(new Blob([storage.exportGhosts()], { type: 'application/json' }));
-      const link = document.createElement('a'); link.href = url; link.download = 'updraft-ghosts.json'; link.click();
+      const link = document.createElement('a'); link.href = url; link.download = 'ghost-aim-ghosts.json'; link.click();
       this.time.delayedCall(1000, () => URL.revokeObjectURL(url));
       status.setText('Ghost collection exported.');
     });
@@ -44,7 +44,7 @@ export class StaffScene extends Phaser.Scene {
         if (this.sys.isActive()) status.setText(`Imported ${added} ghosts.${storage.persistent ? '' : ' Storage unavailable; session only.'}`);
       } catch (error) { if (this.sys.isActive()) status.setText(error instanceof Error ? error.message : 'Import failed'); }
     };
-    this.add.text(640, 485, `${storage.pros().length} pro ghosts saved · Import merges without adding race statistics`, { ...style, fontSize: '18px' }).setOrigin(0.5);
+    this.add.text(640, 485, `${storage.pros().length} pro ghosts saved · Import merges without adding session statistics`, { ...style, fontSize: '18px' }).setOrigin(0.5);
     this.add.text(640, 530, 'R RECORD / E EXPORT / TAB FILE INPUT / ESC BACK', { ...style, fontSize: '18px' }).setOrigin(0.5);
     const keydown = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLInputElement && event.key !== 'Escape') return;
