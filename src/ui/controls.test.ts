@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest';
-import { climbHeld, moveSelection, numberedSelection } from './controls';
+import { fireHeld, moveSelection, numberedSelection } from './controls';
 
-it('climbs with any supported key or primary pointer, and releases otherwise', () => {
-  for (let key = 0; key < 4; key++) expect(climbHeld([0, 1, 2, 3].map(i => i === key), [])).toBe(true);
-  expect(climbHeld([], [{ isDown: true, primaryDown: true }])).toBe(true);
-  expect(climbHeld([false], [{ isDown: true, primaryDown: false }])).toBe(false);
-  expect(climbHeld([], [{ isDown: false, primaryDown: true }])).toBe(false);
+it('fires with any supported key or primary pointer, and releases otherwise', () => {
+  for (let key = 0; key < 4; key++) expect(fireHeld([0, 1, 2, 3].map(i => i === key), [])).toBe(true);
+  expect(fireHeld([], [{ isDown: true, primaryDown: true }])).toBe(true);
+  expect(fireHeld([false], [{ isDown: true, primaryDown: false }])).toBe(false);
+  expect(fireHeld([], [{ isDown: false, primaryDown: true }])).toBe(false);
 });
 it('moves through cards and pages, wraps, and handles an empty library', () => {
   expect(moveSelection(0, 8, 'ArrowLeft')).toBe(7);

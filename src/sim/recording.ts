@@ -1,4 +1,4 @@
-﻿import { RUN_VERSION } from './constants';
+import { RUN_VERSION } from './constants';
 import { Session } from './drills/session';
 import { quantize } from './drills/drills';
 import type { PointerInput, DrillStats } from './drills/drills';

@@ -11,7 +11,7 @@ function memory() {
 }
 
 describe('booth storage', () => {
-  it('persists top 20, initials, pro wins, champion replay and every gate gap', () => {
+  it('persists top 20, initials, pro wins, champion replay and every drill gap', () => {
     const disk = memory();
     const store = new BoothStorage(disk);
     const pro = run(4000);
@@ -25,7 +25,7 @@ describe('booth storage', () => {
     expect(loaded.leaderboard(now)[0].run.name).toBe('XYZ');
     expect(loaded.wins(pro, now)).toBe(25);
     expect(loaded.rivals(now)[1]).toEqual({ ...best.run, name: "Today's Champ" });
-    expect(loaded.fans(now)[0].gateGaps).toEqual([0.2, null, -0.5]);
+    expect(loaded.fans(now)[0].drillGaps).toEqual([0.2, null, -0.5]);
     expect(loaded.rank(best)).toBe(1);
   });
   it('rolls daily rankings, champ and counters over while preserving pros and history', () => {

@@ -38,22 +38,28 @@ export abstract class Drill {
   abstract step(input: PointerInput): void;
 }
 export class FlickDrill extends Drill {
+  private resolved = false;
+  get visible(): boolean { return !this.resolved; }
   constructor(seed: number) { super(seed); this.spawn(); }
   step(raw: PointerInput): void {
     if (this.finished) return;
     const input = quantize(raw);
-    if (this.inside(input)) this.onTarget++;
+    if (!this.resolved && this.inside(input)) this.onTarget++;
     if (input.down && !this.held) {
-      if (this.inside(input)) {
+      if (!this.resolved && this.inside(input)) {
         const reaction = this.tick - this.spawned + 1;
         const precision = 1 - Math.hypot(input.x - this.target.x, input.y - this.target.y) / RADIUS;
         this.score += Math.round(100 + 400 * precision + 500 / (1 + reaction / HZ));
         this.hits++; this.reactions++; this.reactionTicks += reaction;
-        this.tick++; this.spawn(); this.held = input.down; return;
+        this.resolved = true;
+      } else {
+        this.misses++;
       }
-      this.misses++;
     }
     this.held = input.down; this.tick++;
+    if (this.tick % POPUP_TICKS === 0 && !this.finished) {
+      this.spawn(); this.resolved = false;
+    }
   }
 }
 export class TrackDrill extends Drill {

@@ -1,5 +1,26 @@
 # Methodology
 
+## Shared targets and broadcast drill screen
+
+Flick uses one seeded target per fixed 60-tick beat. Hits resolve the player's
+target without advancing RNG. A test compares target geometry/kind every tick
+across input-divergent sessions. The scoring change uses Run version 3 and the
+ghost-aim.booth.v3 storage key; previous local recordings remain untouched.
+
+Results store three independent player-minus-pro drill score gaps (null for solo).
+Analytics reports today's per-pro fan win rate and biggest negative average drill
+score gap. The scene transforms pointer coordinates into the 1280x720 simulation
+world inside an arena separate from the timing tower. Space/Enter and primary
+pointer share rising-edge fire input. Three-second visual countdowns pause scoring;
+both simulations consume deterministic intermissions together before each pause.
+
+Rival diamonds and ally shields differ in shape/color. Hit markers, crosshairs,
+40%-opacity ghost nameplates and a bounded 30-point trail are procedural vectors.
+Theme helpers reuse the bundled OFL font and broadcast palette. Browser checks
+verified keyboard shots, countdown freeze, complete results handoff and persisted
+three-drill gaps. A local 180-frame sample measured median 16.8 ms, p95 18.1 ms,
+about 60.4 fps; physical booth-device testing remains.
+
 ## V2-1: GHOST AIM pivot
 
 The product brief supersedes the historical Updraft design below. The simulation

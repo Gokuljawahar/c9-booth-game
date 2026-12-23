@@ -1,4 +1,4 @@
-export function climbHeld(keys: readonly boolean[], pointers: readonly { isDown: boolean; primaryDown: boolean }[]): boolean {
+export function fireHeld(keys: readonly boolean[], pointers: readonly { isDown: boolean; primaryDown: boolean }[]): boolean {
   return keys.some(Boolean) || pointers.some(pointer => pointer.isDown && pointer.primaryDown);
 }
 

@@ -3,6 +3,11 @@ import Phaser from 'phaser';
 export const BLUE = 0x00aeef;
 export const NAVY = 0x0b1220;
 export const FONT = 'Barlow Condensed';
+export function liveBadge(scene: Phaser.Scene): void {
+  const chrome = scene.add.graphics().setDepth(900);
+  panel(chrome, 26, 14, 90, 26, BLUE);
+  scene.add.text(44, 16, '● LIVE', { fontFamily: FONT, fontSize: '18px', color: '#ffffff' }).setDepth(901);
+}
 export function panel(g: Phaser.GameObjects.Graphics, x: number, y: number, width: number, height: number, color = 0x14263c, alpha = 1): void {
   g.fillStyle(color, alpha).fillPoints([{ x: x + 16, y }, { x: x + width, y }, { x: x + width - 16, y: y + height }, { x, y: y + height }], true);
 }
@@ -43,9 +48,7 @@ export class BroadcastPlugin extends Phaser.Plugins.ScenePlugin {
       }
     };
     restyle(scene.children.list);
-    const chrome = scene.add.graphics().setDepth(900);
-    panel(chrome, 26, 14, 90, 26, BLUE);
-    scene.add.text(44, 16, '● LIVE', { fontFamily: FONT, fontSize: '18px', color: '#ffffff' }).setDepth(901);
+    liveBadge(scene);
     scene.add.text(1254, 704, 'GHOST AIM / BEAT THE PROS', { fontFamily: FONT, fontSize: '13px', color: '#7190ac' }).setOrigin(1, 1).setDepth(901);
     const wipe = scene.add.graphics().setDepth(20000);
     panel(wipe, -100, 0, 1500, 720, NAVY);

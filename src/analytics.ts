@@ -1,18 +1,17 @@
 import type { Run } from './sim/recording';
 import type { FanResult } from './storage';
 import { ghostId } from './ghosts';
-
-export function proAnalytics(pro: Run, fans: FanResult[], gateCount: number) {
+export const DRILL_NAMES = ['FLICK', 'TRACK', 'DISCIPLINE'] as const;
+export function scoreGaps(run: Run, ghost?: Run): (number | null)[] {
+  return DRILL_NAMES.map((_, i) => ghost ? run.stats[i].score - ghost.stats[i].score : null);
+}
+export function proAnalytics(pro: Run, fans: FanResult[]) {
   const runs = fans.filter(fan => fan.ghost && ghostId(fan.ghost) === ghostId(pro));
   const wins = runs.filter(fan => fan.run.score > pro.score).length;
-  const gates = Array.from({ length: gateCount }, (_, gate) => {
-    // Adjacent gate deltas show where time was lost, rather than accumulated gap.
-    const samples = runs.flatMap(run => {
-      const gap = run.gateGaps[gate];
-      const previous = gate === 0 ? 0 : run.gateGaps[gate - 1];
-      return gap == null || previous == null ? [] : [gap - previous];
-    });
-    return { count: samples.length, loss: samples.length ? samples.reduce((sum, loss) => sum + loss, 0) / samples.length : null };
+  const drills = DRILL_NAMES.map((name, i) => {
+    const gaps = runs.flatMap(run => run.drillGaps?.[i] == null ? [] : [run.drillGaps[i]!]);
+    return { name, count: gaps.length, averageGap: gaps.length ? gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length : null };
   });
-  return { total: runs.length, wins, winRate: runs.length ? wins / runs.length : null, gates };
+  const worst = drills.filter(drill => drill.averageGap !== null && drill.averageGap < 0).sort((a,b) => a.averageGap! - b.averageGap!)[0];
+  return { total: runs.length, wins, winRate: runs.length ? wins / runs.length : null, drills, worstDrill: worst?.name ?? null };
 }

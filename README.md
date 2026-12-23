@@ -6,7 +6,7 @@ Ghost Aim is an aim game for event booths. A pro records one run, and fans play 
 
 Built for the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**, Category 3: Event Mini Game.
 
-> **Status: in development.** The game is playable from start to finish. The final visuals, share card and sound are still to come. See [What's next](#whats-next).
+> **Status: in development.** The game is playable from start to finish. The remaining visual polish, share card and sound are still to come. See [What's next](#whats-next).
 
 ## How to play
 
@@ -29,7 +29,7 @@ Today's best fan becomes a rival too, called "Today's Champ".
 
 | Screen | Controls |
 |---|---|
-| Drills | Mouse or touch to aim, click or tap to hit |
+| Drills | Mouse or touch to aim. Click, tap, Space or Enter to hit |
 | Pick a rival | Arrow keys and Enter, `1` to `6` for a direct pick, `S` for solo, `Esc` to go back |
 | Result | Type your initials, then Enter. The game returns to the intro after 15 seconds without input |
 
@@ -38,7 +38,7 @@ Today's best fan becomes a rival too, called "Today's Champ".
 Staff screens open from the intro screen:
 
 - **`Shift+P`, pro recording:** record a pro's run, name it and save it. You can also export all ghosts to a JSON file, or import them on another computer.
-- **`Shift+A`, analytics:** today's sessions and fan wins.
+- **`Shift+A`, analytics:** today's sessions and fan wins, plus each pro's fan win rate and the drill where fans lose the most points.
 
 Scores and ghosts are saved in the browser, so no server or account is needed. If browser storage isn't available, the game still works, but results are lost when the page closes.
 
@@ -76,9 +76,9 @@ To publish it, upload the contents of `dist/` to itch.io as an HTML5 game. On Ve
 
 - [x] Three drills, recording and replay
 - [x] Rival selection, daily leaderboard, staff recording, ghost import and export
-- [ ] Final drill screen: pro name plate and trail, live score gap, countdown and instructions
+- [x] Drill screen: pro name plate and trail, live score gap, countdown and instructions
 - [ ] Ghost Aim branding on every screen
-- [ ] Per-drill analytics for staff
+- [x] Per-drill analytics for staff
 - [ ] Pilot Card: a downloadable result card with a QR code
 - [ ] Second-screen leaderboard for a booth monitor
 - [ ] Sound and hit effects

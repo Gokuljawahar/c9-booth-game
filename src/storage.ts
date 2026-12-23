@@ -6,11 +6,11 @@ export interface FanResult {
   id: number;
   run: Run;
   ghost?: Run;
-  /** Seconds behind at each gate; null if either racer missed it. */
-  gateGaps: (number | null)[];
+  /** Player minus pro score for Flick, Track and Discipline; null for solo. */
+  drillGaps: (number | null)[];
 }
 interface BoothData { pros: Run[]; fans: FanResult[]; nextId: number; guestGhosts?: Run[] }
-const KEY = 'ghost-aim.booth.v2';
+const KEY = 'ghost-aim.booth.v3';
 const day = (time: number) => new Date(time).toLocaleDateString('en-CA');
 export const initials = (value: string) => value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
 
@@ -76,8 +76,8 @@ export class BoothStorage {
     this.save();
     return added;
   }
-  record(run: Run, ghost: Run | undefined, gateGaps: (number | null)[]): FanResult {
-    const result = { id: this.data.nextId++, run: { ...run, name: 'AAA' }, ghost, gateGaps };
+  record(run: Run, ghost: Run | undefined, drillGaps: (number | null)[]): FanResult {
+    const result = { id: this.data.nextId++, run: { ...run, name: 'AAA' }, ghost, drillGaps };
     this.data.fans.push(result);
     this.save();
     return result;

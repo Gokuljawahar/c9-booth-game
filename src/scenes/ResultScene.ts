@@ -4,11 +4,11 @@ import type { Run } from '../sim/recording';
 import { initials, storage } from '../storage';
 import { FONT, BLUE, panel, go } from '../ui/broadcast';
 
-export interface ResultData { run: Run; ghost?: Run; gateGaps?: (number | null)[] }
+export interface ResultData { run: Run; ghost?: Run; drillGaps?: (number | null)[] }
 export class ResultScene extends Phaser.Scene {
   constructor() { super('ResultScene'); }
-  create({ run, ghost, gateGaps = [] }: ResultData): void {
-    const result = storage.record(run, ghost, gateGaps);
+  create({ run, ghost, drillGaps = [] }: ResultData): void {
+    const result = storage.record(run, ghost, drillGaps);
     const gap = ghost ? run.score - ghost.score : undefined;
     const style = { fontFamily: FONT, fontSize: '28px', color: '#ffffff', align: 'center' };
     const frame = this.add.graphics();

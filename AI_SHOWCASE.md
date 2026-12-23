@@ -42,6 +42,21 @@
 - **Asked for:** speed lines, zoom-out at speed, gate whoosh, wall shake, trails, finish celebration and synth sounds, all original, keeping 60 fps.
 - **Air produced:** `RaceEffects` (capped at 180 particles and 24 streaks) and `RaceSynth` (WebAudio oscillators, max 8 voices, no audio files). It also documented every asset as original in `public/assets/README.md`, and kept the HUD steady while the world shakes.
 
+### 2026-12-20: V2-1, aim drill simulation (Air)
+- **Asked for:** replace the glider sim with three deterministic 20-second drills (Flick, Track, Discipline), keeping the seeded random numbers and the record/replay pattern.
+- **Air produced:** `src/sim/drills/` with the three drills and the session that runs them, plus a new run format that stores only changes in pointer position and clicks. Old glider runs are rejected.
+
+### 2026-12-20: V2-2, drill screen and per-drill analytics (Air)
+- **Asked for:** a broadcast-style drill screen with the pro's ghost crosshair, name plate and trail, a timing tower, countdowns with instructions, and mouse, touch and keyboard input.
+- **Air produced:** the new `RaceScene`, `src/ui/theme.ts`, score gaps for each drill, and an analytics screen showing where fans lose the most points to each pro.
+- **Design change:** Flick targets now appear on a fixed one-second beat. Before, each hit spawned the next target, so a player and a ghost could be looking at different targets. A new test checks that sessions with different inputs see the same target on every tick.
+- **Trade-off:** scoring changed, so the run version and storage key were bumped. Earlier recordings must be made again.
+- **Verified:** 15 tests, the type-check and the production build pass.
+
+### 2026-12-23: Ghost Aim branding and README (Claude)
+- **Asked for:** apply a prepared patch that removes the remaining Updraft wording and aircraft art from the booth screens and rewrites the README.
+- **Claude did:** tested the patch separately, pushed it, then merged it with the V2-2 work and resolved four text conflicts.
+
 ## Challenges solved
 
 ## Time saved

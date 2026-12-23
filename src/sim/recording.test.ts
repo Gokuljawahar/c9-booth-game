@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { Recorder, Replayer } from './recording';
 import { Session } from './drills/session';
 import { DisciplineDrill, FlickDrill, TrackDrill, quantize } from './drills/drills';
@@ -6,6 +6,23 @@ import { DRILL_TICKS, SESSION_TICKS } from './drills/constants';
 
 const input = (tick: number) => ({ x: (tick * 17) % 1281 + 0.3, y: (tick * 11) % 721 + 0.2, down: tick % 7 === 0 });
 describe('aim simulation', () => {
+  it('only awards one flick hit per scheduled window', () => {
+    const drill = new FlickDrill(42); const target = { ...drill.target };
+    drill.step({ ...target, down: true });
+    drill.step({ ...target, down: false }); drill.step({ ...target, down: true });
+    expect(drill.hits).toBe(1); expect(drill.target).toEqual(target);
+    while (drill.tick < 60) drill.step({ ...target, down: false });
+    expect(drill.target).not.toEqual(target); expect(drill.visible).toBe(true);
+  });
+  it('shares every scheduled target across sessions with different inputs', () => {
+    const a = new Session(42); const b = new Session(42);
+    for (let tick = 0; tick < SESSION_TICKS; tick++) {
+      expect(a.current.target).toEqual(b.current.target);
+      a.step({ ...a.current.target, down: tick % 2 === 0 });
+      b.step({ x: 0, y: 0, down: false });
+    }
+    expect(a.score).toBeGreaterThan(b.score);
+  });
   it('produces identical sessions for the same seed and tick inputs', () => {
     const a = new Session(42); const b = new Session(42);
     for (let tick = 0; tick < SESSION_TICKS; tick++) { a.step(input(tick)); b.step(input(tick)); }
